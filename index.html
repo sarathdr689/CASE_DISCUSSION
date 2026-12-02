@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080f24">
+  <title>Case Discussion</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f3f8ff;
+      background: #080f24;
+      --cyan: #67edff;
+      --muted: #b4c5de;
+      --line: #30445f;
+      --panel: #111d35;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: radial-gradient(ellipse at 95% 5%, #122d4b, transparent 62%), #080f24;
+    }
+
+    main {
+      width: min(100%, 76rem);
+      margin-inline: auto;
+      padding: clamp(1rem, 5vw, 4.5rem);
+    }
+
+    h1, h2, p, dl, dd { margin: 0; }
+    h1, h2 { line-height: 1.08; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 5px; }
+    h1:focus { outline: none; }
+
+    .cover {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      align-content: center;
+      justify-items: start;
+      min-height: min(44rem, calc(100svh - clamp(2rem, 10vw, 9rem)));
+      overflow: hidden;
+      padding: clamp(1.25rem, 6vw, 5rem);
+      border: 1px solid var(--line);
+      border-radius: 1.65rem;
+      background: linear-gradient(120deg, #101b35, #0d213c);
+    }
+
+    .cover::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-image: linear-gradient(#67edff28 1px, transparent 1px),
+        linear-gradient(90deg, #67edff28 1px, transparent 1px);
+      background-size: 2.8rem 2.8rem;
+      mask-image: radial-gradient(ellipse at 95% 43%, #000, transparent 68%);
+      content: "";
+    }
+
+    .cover::after {
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      right: -11rem;
+      width: clamp(26rem, 63vw, 46rem);
+      aspect-ratio: 1;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, transparent 0 3.9rem, #67edff25 3.9rem 4rem);
+      mask-image: radial-gradient(circle, #000, transparent 72%);
+      content: "";
+    }
+
+    .title {
+      font-size: clamp(1.8rem, 10vw, 7.5rem);
+      font-weight: 870;
+      letter-spacing: -.065em;
+      line-height: .93;
+    }
+
+    .title span { display: block; color: var(--cyan); }
+
+    .start, .case-link, .back {
+      display: inline-flex;
+      align-items: center;
+      gap: .85rem;
+      min-height: 3rem;
+      text-decoration: none;
+    }
+
+    .start {
+      justify-content: space-between;
+      min-width: 10.5rem;
+      margin-top: clamp(1.75rem, 5vw, 3.25rem);
+      padding: .8rem 1.25rem;
+      border-radius: .65rem;
+      background: var(--cyan);
+      color: #07152a;
+      font-weight: 850;
+      letter-spacing: .1em;
+    }
+
+    .start:hover { background: #b0f7ff; }
+    .arrow { font-size: 1.35rem; line-height: 1; }
+
+    .screen { max-width: 65rem; margin-inline: auto; }
+    .back { margin-bottom: clamp(1rem, 4vw, 2.5rem); color: var(--muted); font-weight: 650; }
+    .back:hover { color: var(--cyan); }
+
+    .screen-title {
+      margin-bottom: clamp(1.4rem, 4vw, 2.5rem);
+      font-size: clamp(2.5rem, 8vw, 5.5rem);
+      font-weight: 830;
+      letter-spacing: -.055em;
+    }
+
+    .case-link, .panel {
+      border: 1px solid var(--line);
+      border-radius: 1.1rem;
+      background: var(--panel);
+    }
+
+    .case-link {
+      justify-content: space-between;
+      width: min(100%, 31rem);
+      padding: clamp(1.15rem, 4vw, 2rem);
+      color: var(--cyan);
+      font-size: clamp(1.25rem, 4vw, 2rem);
+      font-weight: 800;
+      letter-spacing: .025em;
+    }
+
+    .case-link:hover { border-color: var(--cyan); background: #142b43; }
+    .clinical-layout { display: grid; gap: 1rem; }
+    .panel { min-width: 0; padding: clamp(1.05rem, 3vw, 1.75rem); }
+    .panel h2 { margin-bottom: 1.1rem; font-size: 1.25rem; }
+    .history p { color: var(--muted); line-height: 1.65; }
+    .history p + p { margin-top: .8rem; }
+
+    .vitals {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .65rem;
+    }
+
+    .vitals div {
+      min-width: 0;
+      padding: clamp(.65rem, 2vw, .85rem);
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: #0b162c;
+    }
+
+    .vitals dt { color: var(--muted); font-size: .84rem; line-height: 1.3; }
+    .vitals dd { margin-top: .25rem; color: var(--cyan); font-variant-numeric: tabular-nums; }
+    .value { font-size: clamp(1.3rem, 3.2vw, 1.8rem); font-weight: 770; line-height: 1.15; }
+    .unit { display: block; margin-top: .15rem; color: var(--muted); font-size: .78rem; }
+
+    @media (min-width: 53rem) {
+      .clinical-layout { grid-template-columns: 1fr 1.4fr; align-items: start; }
+      .vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 28rem) {
+      .cover, .panel { border-radius: 1rem; }
+      .cover::after { right: -17rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="cover" id="home" aria-labelledby="home-title">
+      <h1 class="title" id="home-title" tabindex="-1">CASE <span>DISCUSSION</span></h1>
+      <a class="start" href="#cases" data-route>START <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    </section>
+
+    <section class="screen" id="cases" aria-labelledby="cases-title" hidden>
+      <a class="back" href="#home" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to start</a>
+      <h1 class="screen-title" id="cases-title" tabindex="-1">Select a case</h1>
+      <a class="case-link" href="#case-01" data-route>CASE 01 <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    </section>
+
+    <section class="screen" id="case-01" aria-labelledby="case-title" hidden>
+      <a class="back" href="#cases" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to cases</a>
+      <h1 class="screen-title" id="case-title" tabindex="-1">CASE 01</h1>
+      <div class="clinical-layout">
+        <section class="panel history" aria-labelledby="history-title">
+          <h2 id="history-title">Initial history</h2>
+          <p>A previously healthy 35-year-old man presents with altered sensorium and two episodes of vomiting.</p>
+          <p>He was last known to be normal 3 hours ago and was found on his bedroom floor. No ingestion was witnessed and no container was found.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="vitals-title">
+          <h2 id="vitals-title">Initial vitals</h2>
+          <dl class="vitals">
+            <div><dt>Heart rate</dt><dd><span class="value">48</span><span class="unit">beats/min</span></dd></div>
+            <div><dt>Blood pressure</dt><dd><span class="value">86/54</span><span class="unit">mmHg</span></dd></div>
+            <div><dt>Respiratory rate</dt><dd><span class="value">28</span><span class="unit">breaths/min</span></dd></div>
+            <div><dt>SpO<sub>2</sub></dt><dd><span class="value">88%</span><span class="unit">room air</span></dd></div>
+            <div><dt>Temperature</dt><dd><span class="value">36.4</span><span class="unit">&deg;C</span></dd></div>
+            <div><dt>GCS</dt><dd><span class="value">9/15</span><span class="unit">E2 V2 M5</span></dd></div>
+          </dl>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const screens = new Map(
+      Array.from(document.querySelectorAll('main > section'), screen => [screen.id, screen])
+    );
+    let activeScreen;
+
+    function showScreen(moveFocus) {
+      const screen = screens.get(location.hash.slice(1)) || screens.get('home');
+      if (screen === activeScreen) return;
+
+      for (const section of screens.values()) section.hidden = section !== screen;
+      activeScreen = screen;
+      document.title = screen.id === 'home'
+        ? 'Case Discussion'
+        : `${screen.querySelector('h1').textContent} | Case Discussion`;
+
+      if (moveFocus) {
+        screen.querySelector('h1').focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+    }
+
+    document.querySelector('main').addEventListener('click', event => {
+      const link = event.target.closest('a[data-route]');
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      event.preventDefault();
+      const destination = link.hash.slice(1);
+
+      if (link.hasAttribute('data-back')) {
+        if (history.state?.previousScreen === destination) {
+          history.back();
+          return;
+        }
+        history.replaceState(null, '', link.hash);
+      } else {
+        history.pushState({ previousScreen: activeScreen.id }, '', link.hash);
+      }
+
+      showScreen(true);
+    });
+
+    window.addEventListener('hashchange', () => showScreen(true));
+    showScreen(false);
+  </script>
+</body>
+</html>
