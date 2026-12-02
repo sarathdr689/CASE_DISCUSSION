@@ -475,26 +475,15 @@
       display: grid;
       gap: .24rem;
       margin-inline-end: calc(var(--spotlight-gap) / 2);
-      counter-reset: finding;
     }
 
     .spotlight .character-signs > span {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: baseline;
-      gap: .24rem;
+      display: block;
       padding: .2rem .24rem;
       border: 1px solid #41536d;
       border-radius: .25rem;
       background: #142138;
       overflow-wrap: anywhere;
-      counter-increment: finding;
-    }
-
-    .spotlight .character-signs > span::before {
-      content: counter(finding);
-      color: var(--character-accent);
-      font-weight: 800;
     }
 
     .spotlight .portrait {
@@ -504,8 +493,6 @@
       background: radial-gradient(ellipse at 50% 54%, #8fb6d54d, #59788e24 48%, transparent 72%);
     }
 
-    .finding-markers { display: none; }
-    .spotlight .finding-markers { display: inline; }
     .spotlight .examples {
       margin-inline-start: var(--spotlight-gap);
       border: 0;
@@ -665,7 +652,7 @@
         text-transform: none;
       }
       .spotlight .character-signs { gap: .18rem; font-size: .39rem; line-height: 1.2; }
-      .spotlight .character-signs > span { gap: .14rem; padding: .15rem .13rem; }
+      .spotlight .character-signs > span { padding: .15rem .13rem; }
       .spotlight .portrait { height: clamp(4rem, 18svh, 7rem); }
     }
 
@@ -759,7 +746,7 @@
                 <h3>Lead II</h3>
                 <p>Simulated ECG</p>
               </div>
-              <canvas class="ecg" id="ecg" role="img" aria-label="Simulated Lead II ECG waveform"></canvas>
+              <canvas class="ecg" id="ecg" role="img" aria-label="Simulated Lead II ECG waveform on a five-second strip with one-second markers"></canvas>
             </div>
             <dl class="vitals monitor-readouts" aria-label="Vital signs">
               <div class="readout heart-rate"><dt>Heart rate</dt><dd><span class="value">48</span><span class="unit">beats/min</span></dd></div>
@@ -854,9 +841,9 @@
       'What additional history would you obtain to establish the underlying aetiology?',
       'Can you identify a clinical toxidrome based on the available findings?',
       'What investigations would you request to evaluate the suspected poisoning?',
-      'Would you consider gastrointestinal decontamination in this patient? Justify your decision.',
-      'How would you manage this patient before confirmation of the toxic agent?'
+      'Would you consider gastrointestinal decontamination in this patient? Justify your decision.'
     ];
+    const stageTwoCount = 3;
     const toxidromeQuestion = 5;
     const questionText = document.querySelector('#question-text');
     const questionCount = document.querySelector('#question-count');
@@ -872,6 +859,7 @@
     const ecg = canvas.getContext('2d');
     const monitorControl = document.querySelector('#monitor-control');
     const beatInterval = 1.25;
+    const stripDuration = 5;
     let ecgWidth = 0;
     let ecgHeight = 0;
     let elapsed = .4;
@@ -898,37 +886,75 @@
     }
 
     function renderMonitor() {
-      if (!ecg || !ecgWidth) return;
-      const speed = ecgWidth < 400 ? 64 : 92;
-      const baseline = ecgHeight * .63;
-      const gain = ecgHeight * .47;
-      const startTime = elapsed - ecgWidth / speed;
+      if (!ecg || ecgWidth < 24) return;
+      const left = 11;
+      const right = ecgWidth - left;
+      const plotHeight = ecgHeight - 19;
+      const speed = (right - left) / stripDuration;
+      const baseline = plotHeight * .65;
+      const gain = plotHeight * .49;
+      const sweepTime = elapsed % stripDuration;
+      const gapDuration = .08;
+      const phaseOffset = .09;
       ecg.clearRect(0, 0, ecgWidth, ecgHeight);
 
       ecg.lineWidth = 1;
       for (const [timeStep, voltageStep, color] of [[.04, .1, '#10251d'], [.2, .5, '#224637']]) {
         ecg.beginPath();
-        for (let x = 0; x < ecgWidth; x += timeStep * speed) {
+        for (let tick = 0; tick <= Math.floor(stripDuration / timeStep); tick += 1) {
+          const x = left + tick * timeStep * speed;
           ecg.moveTo(x, 0);
-          ecg.lineTo(x, ecgHeight);
+          ecg.lineTo(x, plotHeight);
         }
-        for (let y = baseline % (voltageStep * gain); y < ecgHeight; y += voltageStep * gain) {
-          ecg.moveTo(0, y);
-          ecg.lineTo(ecgWidth, y);
+        for (let y = baseline % (voltageStep * gain); y < plotHeight; y += voltageStep * gain) {
+          ecg.moveTo(left, y);
+          ecg.lineTo(right, y);
         }
         ecg.strokeStyle = color;
         ecg.stroke();
       }
 
       ecg.beginPath();
-      ecg.moveTo(0, baseline - leadII(startTime) * gain);
-      for (let x = .2; x < ecgWidth; x += .2) {
-        ecg.lineTo(x, baseline - leadII(startTime + x / speed) * gain);
+      ecg.font = '11px system-ui, sans-serif';
+      ecg.textAlign = 'center';
+      ecg.textBaseline = 'middle';
+      ecg.fillStyle = '#aacdbb';
+      for (let second = 0; second <= stripDuration; second += 1) {
+        const x = left + second * speed;
+        ecg.moveTo(x, 0);
+        ecg.lineTo(x, plotHeight + 3);
+        ecg.fillText(`${second} s`, x, plotHeight + 11);
+      }
+      ecg.strokeStyle = '#346452';
+      ecg.stroke();
+
+      // Each sweep contains four beats. Leave a short gap ahead of the live cursor.
+      ecg.beginPath();
+      let drawing = false;
+      for (let x = left; x <= right; x += .25) {
+        const time = (x - left) / speed;
+        const aheadOfSweep = (time - sweepTime + stripDuration) % stripDuration;
+        if (!frozen && aheadOfSweep > 0 && aheadOfSweep < gapDuration) {
+          drawing = false;
+          continue;
+        }
+
+        const y = baseline - leadII(time - phaseOffset) * gain;
+        if (drawing) ecg.lineTo(x, y);
+        else ecg.moveTo(x, y);
+        drawing = true;
       }
       ecg.strokeStyle = '#75ff9e';
       ecg.lineWidth = 1.7;
       ecg.lineJoin = 'round';
       ecg.stroke();
+
+      if (!frozen) {
+        ecg.beginPath();
+        ecg.arc(left + sweepTime * speed, baseline - leadII(sweepTime - phaseOffset) * gain, 2, 0, Math.PI * 2);
+        ecg.fillStyle = '#baffce';
+        ecg.fill();
+      }
     }
 
     function animateMonitor(timestamp) {
@@ -953,6 +979,7 @@
     monitorControl.addEventListener('click', () => {
       frozen = !frozen;
       syncMonitor();
+      renderMonitor();
     });
     document.addEventListener('visibilitychange', syncMonitor);
 
@@ -974,35 +1001,30 @@
       {
         style: 'cholinergic', name: 'Cholinergic',
         accent: '#55dfd1', skin: '#dfb795', pupil: 1.3, shirt: '#236e76', sweat: true,
-        findingTargets: [[52, 46], [27, 63], [66, 86], [25, 151], [64, 111]],
         signs: ['Miosis', 'Sweating', 'Salivation / bronchorrhoea', 'Fasciculations', 'Possible bradycardia'],
         examples: ['Organophosphates (OP)', 'Carbamates', 'Physostigmine']
       },
       {
         style: 'anticholinergic', name: 'Anticholinergic',
         accent: '#ff9589', skin: '#e99583', pupil: 6, shirt: '#a64c40',
-        findingTargets: [[51, 46], [87, 62], [68, 27], [67, 112], [65, 180]],
         signs: ['Mydriasis', 'Hot, dry, flushed skin', 'Delirium', 'Tachycardia', 'Urinary retention'],
         examples: ['Atropine', 'Datura', 'Diphenhydramine', 'Tricyclic antidepressants (TCAs)']
       },
       {
         style: 'sympathomimetic', name: 'Sympathomimetic',
         accent: '#ffd16d', skin: '#dfaa85', pupil: 6, shirt: '#946321', sweat: true,
-        findingTargets: [[51, 46], [100, 71], [19, 72], [67, 112], [96, 94]],
         signs: ['Mydriasis', 'Sweating', 'Agitation / tremor', 'Tachycardia', 'Hypertension'],
         examples: ['Cocaine', 'Amphetamine', 'Methamphetamine', 'Ephedrine']
       },
       {
         style: 'opioid', name: 'Opioid',
         accent: '#c2b2ff', skin: '#c3b4ac', pupil: 1.2, shirt: '#53538b',
-        findingTargets: [[51, 46], [69, 31], [65, 130], [65, 169]],
         signs: ['Miosis', 'Depressed consciousness', 'Slow, shallow breathing', 'Reduced bowel activity'],
         examples: ['Morphine', 'Heroin', 'Fentanyl', 'Methadone']
       },
       {
         style: 'sedative', name: 'Sedative-hypnotic',
         accent: '#95c9ff', skin: '#d6b59c', pupil: 3.5, shirt: '#3e6385',
-        findingTargets: [[51, 46], [69, 31], [46, 239], [102, 156], [66, 130]],
         signs: ['Variable pupils', 'Depressed consciousness', 'Ataxia', 'Reduced tone', 'Possible respiratory depression'],
         examples: ['Diazepam', 'Alprazolam', 'Phenobarbital', 'Zolpidem']
       }
@@ -1023,20 +1045,7 @@
     let firstCharacter = 0;
     let viewedCharacters = 0;
 
-    function renderFindingMarkers(targets, accent) {
-      const labelPositions = [[12, 38], [118, 47], [12, 99], [118, 145], [12, 195]];
-      return targets.map(([targetX, targetY], index) => {
-        const [x, y] = labelPositions[index];
-        return `
-          <path d="M${x} ${y} L${targetX} ${targetY}" stroke="${accent}" stroke-width="2"/>
-          <circle cx="${targetX}" cy="${targetY}" r="2.5" fill="${accent}"/>
-          <circle cx="${x}" cy="${y}" r="10" fill="#0e1b30" stroke="${accent}" stroke-width="2"/>
-          <text x="${x}" y="${y}" dy=".35em" text-anchor="middle"
-                fill="#f3f8ff" font-size="12" font-weight="800">${index + 1}</text>`;
-      }).join('');
-    }
-
-    function renderFigure({ style, accent, skin, pupil, shirt, sweat, findingTargets }) {
+    function renderFigure({ style, accent, skin, pupil, shirt, sweat }) {
       const agitated = style === 'sympathomimetic';
       const drowsy = style === 'opioid' || style === 'sedative';
       const tremor = sweat ? 'tremor' : '';
@@ -1084,7 +1093,6 @@
           ${drowsy ? '<text x="103" y="20" font-size="15" fill="#adcaff">Zz</text>' : ''}
         </g>
         <rect x="27" y="301" width="76" height="3" rx="2" fill="${accent}"/>
-        <g class="finding-markers">${renderFindingMarkers(findingTargets, accent)}</g>
         </svg>`;
     }
 
@@ -1193,8 +1201,11 @@
     nextCharacter.addEventListener('click', showNextCharacter);
 
     function renderQuestion(number) {
-      const stage = number <= 3 ? 2 : 3;
-      questionCount.textContent = `Stage ${stage} · Question ${number <= 3 ? number : number - 3} of ${stage === 2 ? 3 : 5}`;
+      const isStageTwo = number <= stageTwoCount;
+      const stage = isStageTwo ? 2 : 3;
+      const position = isStageTwo ? number : number - stageTwoCount;
+      const count = isStageTwo ? stageTwoCount : questions.length - stageTwoCount;
+      questionCount.textContent = `Stage ${stage} · Question ${position} of ${count}`;
       questionText.textContent = questions[number - 1];
       if (number === toxidromeQuestion) {
         const link = document.createElement('a');
@@ -1213,8 +1224,13 @@
     }
 
     function showScreen(moveFocus) {
-      const requested = location.hash.slice(1);
-      const number = Number(/^question-([1-8])$/.exec(requested)?.[1]);
+      let requested = location.hash.slice(1);
+      if (requested === 'question-8') {
+        requested = `question-${questions.length}`;
+        history.replaceState(history.state, '', `#${requested}`);
+      }
+      const requestedNumber = Number(/^question-([1-9]\d*)$/.exec(requested)?.[1]);
+      const number = requestedNumber <= questions.length ? requestedNumber : 0;
       const screen = screens.get(number ? 'discussion' : requested === 'discussion' ? 'home' : requested)
         || screens.get('home');
       const route = number ? requested : screen.id;
