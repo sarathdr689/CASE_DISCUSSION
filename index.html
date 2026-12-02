@@ -1,1506 +1,1197 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f2f5f5">
-<meta name="description" content="Explore how the pressure difference between the airway opening and the alveoli drives airflow.">
-<title>Pressure–time scalar · Ventilator Academy</title>
-<style>
-:root {
-  color-scheme: light;
-  --paper: #f2f5f5;
-  --ink: #132b39;
-  --muted: #516572;
-  --border: #d4dfe2;
-  --accent: #006858;
-  --navy: #0e2434;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 16px;
-}
-* { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--paper); }
-button { font: inherit; cursor: pointer; }
-button:focus-visible { outline: 3px solid #007c72; outline-offset: 3px; }
-#lesson { min-height: 100vh; background: var(--paper); }
-#lesson:fullscreen { width: 100%; height: 100%; overflow: auto; }
-#lesson.presentation { position: fixed; inset: 0; overflow: auto; z-index: 2; }
-body:has(#lesson.presentation) { overflow: hidden; }
-.wrap { width: min(100% - 48px, 1200px); margin-inline: auto; }
-.topbar { background: #fff; border-bottom: 1px solid var(--border); }
-.topbar .wrap { min-height: 64px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.025em; }
-.brand svg { flex: 0 0 30px; }
-.control {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  min-height: 42px; padding: 7px 12px; color: var(--ink); background: #fff;
-  border: 1px solid #bdccd1; border-radius: 8px; font-size: .875rem; font-weight: 700;
-}
-.control:hover { background: #eaf1f1; }
-.control[aria-pressed="true"] { border-color: var(--accent); background: #e2f3ed; color: #07594e; }
-.control svg { width: 16px; height: 16px; flex: none; }
-h1, h2, p { margin: 0; }
-.intro { padding-block: 25px 19px; }
-.kicker { color: var(--accent); font-size: .8125rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-h1 { margin-top: 5px; font-size: clamp(2rem, 5vw, 3.45rem); letter-spacing: -.055em; line-height: 1.05; }
-.intro > p:last-child { margin-top: 10px; color: var(--muted); max-width: 62ch; line-height: 1.5; }
-.preset-area { margin-bottom: 9px; padding: 0; border: 0; min-inline-size: 0; }
-.preset-area legend { padding: 0; margin-bottom: 6px; font-weight: 750; }
-.presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.preset {
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 9px; text-align: left;
-  min-height: 57px; padding: 8px 12px; border: 1px solid #bdccd1; border-radius: 10px; color: var(--ink); background: #fff;
-}
-.preset:hover { background: #edf3f3; }
-.preset[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: #e4f3ee; }
-.preset strong { font-size: .95rem; }
-.preset small { display: block; font-size: .8125rem; color: var(--muted); }
-.preset .value { font-weight: 800; font-variant-numeric: tabular-nums; }
-.preset .symbol { display: grid; place-items: center; border-radius: 50%; width: 26px; height: 26px; background: #eaf0f2; color: #335668; font-weight: 800; }
-.preset[aria-pressed="true"] .symbol { background: var(--accent); color: white; }
-.stage { display: grid; grid-template-columns: 1.06fr 1fr; align-items: stretch; gap: 14px; }
-.panel { min-width: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
-.chart { background: #fff; padding: 15px 15px 13px; display: flex; flex-direction: column; }
-h2 { font-size: 1.125rem; line-height: 1.25; letter-spacing: -.015em; }
-.subtitle { margin-top: 4px; color: var(--muted); font-size: .875rem; line-height: 1.4; }
-.panel svg { display: block; width: 100%; }
-.chart svg { margin-block: auto; max-height: 310px; }
-.chart-note { display: flex; gap: 9px; align-items: baseline; padding: 9px 10px; border-radius: 8px; background: #eff5f5; color: #385361; font-size: .875rem; line-height: 1.4; }
-.line-key { width: 21px; flex: 0 0 21px; border-bottom: 2px dashed #087a72; transform: translateY(-3px); }
-.anatomy { position: relative; color: #f1f8fa; background: radial-gradient(ellipse at 50% 46%, #1b4154 0, var(--navy) 72%); border-color: var(--navy); }
-.anatomy header { padding: 15px 15px 0; position: relative; }
-.anatomy .subtitle { color: #b6ccd7; }
-.anatomy svg { height: 295px; }
-.anatomy-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 9px 15px; border-top: 1px solid #375364; font-size: .875rem; }
-.anatomy-footer span:last-child { color: #c4d7df; }
-#flow-label { color: #b3ffed; font-weight: 750; }
-.animation-bar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px;
-  padding-bottom: 12px;
-}
-.controls { display: flex; gap: 7px; flex-wrap: wrap; }
-#readout { color: #3d5866; font-variant-numeric: tabular-nums; font-size: .875rem; font-weight: 650; }
-.explanation { margin-top: 12px; padding: 13px 15px; background: #e5eff0; border-radius: 10px; line-height: 1.5; }
-.explanation p { margin-top: 4px; }
-.footer { color: var(--muted); padding-block: 10px 16px; font-size: .8125rem; line-height: 1.45; }
-.footer a { color: #07594e; text-underline-offset: 2px; }
-sub { font-size: .75em; }
-@media (max-width: 740px) {
-  .wrap { width: calc(100% - 28px); }
-  .intro { padding-block: 20px 14px; }
-  .stage { grid-template-columns: 1fr; }
-  .anatomy { grid-row: 1; }
-  .anatomy svg { height: auto; max-height: 310px; }
-  .chart svg { max-height: 300px; }
-}
-@media (max-width: 430px) {
-  .preset { grid-template-columns: 1fr auto; gap: 3px; padding-inline: 6px; }
-  .preset .symbol { display: none; }
-  .preset strong { font-size: .875rem; }
-  .preset small { font-size: .75rem; }
-}
-[hidden] { display: none !important; }
-.lesson-nav { display: flex; gap: 7px; flex-wrap: wrap; padding-top: 12px; }
-.lesson-nav a {
-  display: inline-flex; align-items: center; min-height: 39px; padding: 5px 10px;
-  background: #fff; border: 1px solid #bdccd1; border-radius: 8px; color: var(--ink);
-  text-decoration: none; font-size: .875rem; font-weight: 700;
-}
-.lesson-nav a[aria-current="page"] { border-color: var(--accent); background: #e4f3ee; color: #07594e; }
-.lesson-nav a:focus-visible { outline: 3px solid #007c72; outline-offset: 3px; }
-.peep-preset { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
-.peep-chart svg { max-height: 315px; }
-.plot-legend { display: flex; flex-wrap: wrap; gap: 5px 13px; padding: 0; margin: 8px 0 5px; list-style: none; font-size: .8125rem; color: #385361; }
-.plot-legend li { display: inline-flex; align-items: center; gap: 5px; }
-.plot-key { display: inline-block; width: 17px; border-top: 2px solid; }
-.airway-key { color: #007b69; }
-.alveolar-key { color: #914269; border-top-style: dashed; }
-.flow-key { color: #315fa8; }
-.airway-line, .alveolar-line, .flow-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
-.airway-line { stroke: #007b69; }
-.alveolar-line { stroke: #914269; stroke-dasharray: 5 4; }
-.flow-line { stroke: #315fa8; }
-#peep-flow-label { color: #b3ffed; font-weight: 750; }
-.lung-volume { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 10px 13px; margin-bottom: 12px; }
-.volume-header, .volume-key { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; }
-.volume-header p { font-weight: 750; font-variant-numeric: tabular-nums; }
-.volume-track { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: #e6edef; margin-block: 8px; }
-.volume-track span:first-child { background: #537283; }
-.volume-track span:last-child { background: var(--accent); }
-.volume-key { color: #3d5866; font-size: .875rem; }
-.volume-key span { display: inline-flex; align-items: center; gap: 5px; }
-.volume-key i { width: 9px; height: 9px; border-radius: 2px; background: #537283; }
-.volume-key span:last-child i { background: var(--accent); }
-.volume-significance { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); line-height: 1.45; }
-.volume-significance h3 { margin: 0; font-size: 1rem; }
-.volume-significance p { margin-top: 2px; }
-.peep-values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
-.peep-values > div { padding: 9px 10px; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
-.peep-values dt { font-weight: 700; font-size: .875rem; color: var(--muted); }
-.peep-values dd { margin: 3px 0 0; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
-@media (max-width: 540px) {
-  .peep-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #lesson-two .chart { padding-inline: 9px; }
-}
-.resistance-setting { max-width: 460px; }
-.resistance-questions { margin-bottom: 12px; padding: 14px 16px; background: #fff; }
-.question-header { display: flex; align-items: stretch; justify-content: space-between; flex-wrap: wrap; gap: 9px 18px; }
-.question-heading { align-self: center; flex: 1 1 300px; }
-.question-heading h2 { font-size: clamp(1.15rem, 2.5vw, 1.5rem); margin-top: 4px; }
-.question-heading h2:focus { outline: none; }
-.question-actions { display: flex; align-self: center; flex-wrap: wrap; gap: 6px; }
-.question-actions button:disabled { cursor: default; opacity: .48; }
-.control.question-primary { color: #fff; background: var(--accent); border-color: var(--accent); }
-.control.question-primary:hover { background: #005347; }
-.question-answer { margin-top: 10px; padding: 8px 11px; border-left: 3px solid var(--accent); background: #e5f3ef; border-radius: 5px; line-height: 1.45; }
-.resistance-diagram svg { height: auto; max-height: 282px; }
-.resistance-diagram .anatomy-footer span:last-child { color: #b3ffed; font-weight: 750; }
-.resistance-chart { gap: 10px; }
-.resistance-bars { display: grid; gap: 8px; margin-block: auto; }
-.resistance-bar-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: .95rem; }
-.resistance-bar-label strong { font-variant-numeric: tabular-nums; }
-.resistance-bar { display: flex; height: 20px; border-radius: 6px; overflow: hidden; background: #e6edef; }
-.resistance-base { width: 20%; background: #537283; }
-.resistance-gap { background: var(--accent); }
-.resistance-axis { display: flex; justify-content: space-between; font-size: .8125rem; color: var(--muted); }
-.resistance-total { padding: 8px 10px; background: #eff5f5; border-radius: 8px; }
-.resistance-equation { color: #385361; font-size: .8125rem; margin-top: 2px; }
-.resistance-result { margin-top: 4px; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
-.resistance-result strong { color: var(--accent); }
-[data-question-focus="opening"] #resistance-mouth-marker,
-[data-question-focus="alveoli"] #resistance-alveolus-marker { stroke: #fff; stroke-width: 3; r: 7px; }
-[data-question-focus="gap"] .resistance-total { box-shadow: inset 0 0 0 1px var(--accent); }
-#lesson.scalar-home {
-  background: #0a131f;
-  color: #edf5ff;
-  color-scheme: dark;
-}
-.scalar-home .wrap { width: min(100% - 36px, 1480px); }
-.scalar-home .topbar { background: #101c2a; border-color: #28394c; }
-.scalar-home .lesson-nav a, .scalar-home .control { background: #172638; border-color: #3a5068; color: #ecf5ff; }
-.scalar-home .lesson-nav a:hover, .scalar-home .control:hover { background: #21354b; }
-.scalar-home .lesson-nav a[aria-current="page"],
-.scalar-home .control[aria-pressed="true"] { background: #193b3b; border-color: #65ccbb; color: #bcffed; }
-.scalar-home .control:focus-visible, .scalar-home .lesson-nav a:focus-visible { outline-color: #a5e8ff; }
-.scalar-home .kicker { color: #81e4cd; }
-.scalar-home .subtitle, .scalar-home .footer, .scalar-home #readout, .scalar-home .preset small,
-.scalar-home .intro > p:last-child { color: #b8c9dd; }
-.scalar-home .footer a { color: #9aeee1; }
-.scalar-home .panel { border-color: #34465a; }
-.scalar-intro { padding-block: 18px 14px; }
-.scalar-intro > p:last-child { margin-top: 4px; }
-.scalar-toolbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 7px 12px; margin-bottom: 10px; }
-.scalar-phases { display: flex; gap: 7px; flex-wrap: wrap; }
-.scalar-phase > span { width: 10px; height: 10px; border-radius: 50%; background: var(--phase-color, #81e4cd); flex: none; }
-.scalar-home .scalar-phase[aria-pressed="true"] { color: #fff; border-color: var(--phase-color, #81e4cd); background: #243448; }
-.scalar-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 13px; }
-.scalar-chart { background: #111f30; display: flex; flex-direction: column; }
-.scalar-chart header, .scalar-body header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 13px 15px 0; flex-wrap: wrap; }
-.scalar-chart output { color: #b7f4e4; font-weight: 750; font-variant-numeric: tabular-nums; }
-.scalar-chart svg { flex: 1; height: 100%; min-height: 0; max-height: 435px; }
-.scalar-body { display: flex; flex-direction: column; }
-.scalar-body #scalar-anatomy { flex: 1; display: grid; align-items: center; }
-.scalar-body svg { height: auto; min-height: 0; max-height: 400px; }
-.scalar-body .anatomy-footer span { color: #c1f3ec; font-weight: 700; }
-.scalar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.scalar-home .scalar-play { background: #80e3cc; color: #092622; border-color: #80e3cc; }
-.scalar-home .scalar-play:hover { background: #a7f3e1; }
-.scalar-explanation { margin-bottom: 11px; padding: 8px 12px; background: #142336; border-left: 3px solid var(--current-phase, #68ddc3); border-radius: 7px; }
-.scalar-explanation h2 { display: inline; margin-right: 6px; font-size: 1rem; }
-.scalar-explanation #scalar-phase-detail { display: inline; line-height: 1.45; color: #cfdef0; }
-.scalar-practice { margin-block: 10px; border: 1px solid #34465a; border-radius: 8px; }
-.scalar-practice summary { padding: 10px 13px; cursor: pointer; color: #d2e2f2; }
-.scalar-practice .preset-area, .scalar-practice .animation-bar, .scalar-practice .stage, .scalar-practice .explanation, .scalar-practice .footer { margin-inline: 12px; }
-.scalar-practice .chart, .scalar-practice .explanation, .scalar-practice .chart-note { color-scheme: light; color: #132b39; }
-.scalar-practice .chart .subtitle, .scalar-practice .chart-note { color: #385361; }
-.scalar-practice .preset { background: #172638; color: #ecf5ff; border-color: #3a5068; }
-.scalar-practice .preset[aria-pressed="true"] { background: #193b3b; border-color: #65ccbb; box-shadow: none; }
-@media (max-width: 780px) {
-  .scalar-home .wrap { width: calc(100% - 28px); }
-  .scalar-stage { grid-template-columns: 1fr; }
-  .scalar-body svg { max-height: 335px; }
-  .scalar-phase { min-height: 37px; padding-inline: 8px; }
-}
-.scalar-home .control.scalar-phase[aria-current="step"] { color: #fff; border-color: var(--phase-color, #81e4cd); background: #243448; }
-.scalar-plot-link { color: #c4d9ec; cursor: pointer; }
-.scalar-plot-link text { fill: currentColor; text-decoration: underline; text-underline-offset: 3px; }
-.scalar-plot-link:hover, .scalar-plot-link:focus-visible { color: #fff; }
-.scalar-plot-link:focus-visible { outline: 2px solid #a5e8ff; outline-offset: 2px; }
-.scalar-plot-link line { stroke: currentColor; opacity: .64; pointer-events: none; }
-.scalar-label-hit { fill: transparent; }
-.scalar-plot-link:hover .scalar-label-hit, .scalar-plot-link:focus-visible .scalar-label-hit { fill: #2c4359; }
-.scalar-segment-target:hover .scalar-trace { stroke-width: 7px; }
-#scalar-band, #scalar-cursor, #scalar-dot { pointer-events: none; }
-.scalar-detail { padding-top: 12px; padding-bottom: 22px; }
-.scalar-detail h1:focus, .scalar-detail h2:focus { outline: none; }
-.scalar-detail-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 14px; align-items: start; }
-.scalar-walkthrough { background: #111f30; padding: 17px; border-left: 3px solid var(--detail-color, #68ddc3); }
-.scalar-walkthrough h2 { font-size: clamp(1.25rem, 2.5vw, 1.65rem); margin-top: 6px; }
-.scalar-detail-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.scalar-detail-controls .control:disabled { opacity: .5; cursor: default; }
-.scalar-answer { margin-top: 12px; background: #182b3e; padding: 10px 11px; border-radius: 7px; line-height: 1.5; color: #e0edf9; }
-.scalar-related { margin-top: 12px; }
-.scalar-home a.scalar-phase, .scalar-home a.scalar-back, .scalar-home a.scalar-related { text-decoration: none; }
-@media (max-width: 780px) {
-  .scalar-detail-grid { grid-template-columns: 1fr; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080f24">
+  <title>Case Discussion</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f3f8ff;
+      background: #080f24;
+      --cyan: #67edff;
+      --muted: #b4c5de;
+      --line: #30445f;
+      --panel: #111d35;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: radial-gradient(ellipse at 95% 5%, #122d4b, transparent 62%), #080f24;
+    }
+
+    main {
+      width: min(100%, 76rem);
+      margin-inline: auto;
+      padding: clamp(1rem, 5vw, 4.5rem);
+    }
+
+    h1, h2, p, dl, dd { margin: 0; }
+    h1, h2 { line-height: 1.08; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 5px; }
+    h1:focus, h2[tabindex="-1"]:focus { outline: none; }
+
+    .cover {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      align-content: center;
+      justify-items: start;
+      min-height: min(44rem, calc(100svh - clamp(2rem, 10vw, 9rem)));
+      overflow: hidden;
+      padding: clamp(1.25rem, 6vw, 5rem);
+      border: 1px solid var(--line);
+      border-radius: 1.65rem;
+      background: linear-gradient(120deg, #101b35, #0d213c);
+    }
+
+    .cover::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-image: linear-gradient(#67edff28 1px, transparent 1px),
+        linear-gradient(90deg, #67edff28 1px, transparent 1px);
+      background-size: 2.8rem 2.8rem;
+      mask-image: radial-gradient(ellipse at 95% 43%, #000, transparent 68%);
+      content: "";
+    }
+
+    .cover::after {
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      right: -11rem;
+      width: clamp(26rem, 63vw, 46rem);
+      aspect-ratio: 1;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, transparent 0 3.9rem, #67edff25 3.9rem 4rem);
+      mask-image: radial-gradient(circle, #000, transparent 72%);
+      content: "";
+    }
+
+    .title {
+      font-size: clamp(1.8rem, 10vw, 7.5rem);
+      font-weight: 870;
+      letter-spacing: -.065em;
+      line-height: .93;
+    }
+
+    .title span { display: block; color: var(--cyan); }
+
+    .start, .case-link, .back {
+      display: inline-flex;
+      align-items: center;
+      gap: .85rem;
+      min-height: 3rem;
+      text-decoration: none;
+    }
+
+    .start {
+      justify-content: space-between;
+      min-width: 10.5rem;
+      margin-top: clamp(1.75rem, 5vw, 3.25rem);
+      padding: .8rem 1.25rem;
+      border-radius: .65rem;
+      background: var(--cyan);
+      color: #07152a;
+      font-weight: 850;
+      letter-spacing: .1em;
+    }
+
+    .start:hover { background: #b0f7ff; }
+    .arrow { font-size: 1.35rem; line-height: 1; }
+
+    .screen { max-width: 65rem; margin-inline: auto; }
+    .back { margin-bottom: clamp(1rem, 4vw, 2.5rem); color: var(--muted); font-weight: 650; }
+    .back:hover { color: var(--cyan); }
+
+    .screen-title {
+      margin-bottom: clamp(1.4rem, 4vw, 2.5rem);
+      font-size: clamp(2.5rem, 8vw, 5.5rem);
+      font-weight: 830;
+      letter-spacing: -.055em;
+    }
+
+    .case-link, .panel {
+      border: 1px solid var(--line);
+      border-radius: 1.1rem;
+      background: var(--panel);
+    }
+
+    .case-link {
+      justify-content: space-between;
+      width: min(100%, 31rem);
+      padding: clamp(1.15rem, 4vw, 2rem);
+      color: var(--cyan);
+      font-size: clamp(1.25rem, 4vw, 2rem);
+      font-weight: 800;
+      letter-spacing: .025em;
+    }
+
+    .case-link:hover { border-color: var(--cyan); background: #142b43; }
+    .clinical-layout { display: grid; gap: 1rem; }
+    .panel { min-width: 0; padding: clamp(1.05rem, 3vw, 1.75rem); }
+    .panel h2 { margin-bottom: 1.1rem; font-size: 1.25rem; }
+
+    .monitor {
+      --ecg: #75ff9e;
+      padding: clamp(.75rem, 2.6vw, 1.5rem);
+      background: #0a1425;
+    }
+
+    .monitor-header, .strip-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem 1rem;
+    }
+
+    .monitor-header { margin-bottom: .8rem; }
+    .monitor-header h2 { margin: 0; }
+
+    .monitor-control {
+      min-height: 2.75rem;
+      padding: .45rem .85rem;
+      border: 1px solid #526987;
+      border-radius: .55rem;
+      background: #14223b;
+      color: inherit;
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .monitor-control:hover { border-color: var(--cyan); }
+
+    .ecg-monitor {
+      min-width: 0;
+      padding: .75rem;
+      border: 1px solid #2d5245;
+      border-radius: .8rem;
+      background: #071411;
+      color: var(--ecg);
+    }
+
+    .strip-header { padding: .25rem .15rem .6rem; }
+    .strip-header h3 { margin: 0; font-size: .95rem; }
+    .strip-header p { color: #aacdbb; font-size: .8rem; }
+
+    .ecg {
+      display: block;
+      width: 100%;
+      height: clamp(7rem, 18vw, 11rem);
+      border-radius: .35rem;
+      background: #050e0c;
+    }
+
+    .vitals {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .65rem;
+    }
+
+    .monitor-readouts { margin-top: .65rem; }
+
+    .readout {
+      min-width: 0;
+      padding: clamp(.65rem, 2vw, .85rem);
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: #0d192c;
+    }
+
+    .vitals dt { color: var(--muted); font-size: .84rem; line-height: 1.3; }
+    .vitals dd { margin-top: .25rem; color: var(--reading, var(--cyan)); font-variant-numeric: tabular-nums; }
+    .value { font-size: clamp(1.55rem, 4vw, 2.5rem); font-weight: 790; line-height: 1.12; }
+    .unit { display: block; margin-top: .15rem; color: var(--muted); font-size: .78rem; }
+    .heart-rate { --reading: var(--ecg); }
+    .saturation { --reading: #73ddff; }
+    .respiration { --reading: #ffdf86; }
+    .pressure { --reading: #ffb2cf; }
+    .temperature, .consciousness { --reading: #eef4fc; }
+
+    .assessment { padding: 0; }
+
+    .assessment summary {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      min-height: 3rem;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .assessment summary::-webkit-details-marker { display: none; }
+    .assessment summary:hover { color: var(--cyan); }
+
+    .assessment summary::after {
+      width: .5rem;
+      height: .5rem;
+      margin-left: auto;
+      border-right: 2px solid var(--cyan);
+      border-bottom: 2px solid var(--cyan);
+      transform: translateY(-.15rem) rotate(45deg);
+      content: "";
+    }
+
+    .assessment details[open] > summary::after,
+    .assessment[open] > summary::after { transform: translateY(.1rem) rotate(225deg); }
+
+    .assessment > summary {
+      padding: .9rem clamp(1rem, 3vw, 1.5rem);
+      border-radius: inherit;
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 1.13rem;
+    }
+
+    .assessment-content { padding: 0 clamp(1rem, 3vw, 1.5rem) clamp(1rem, 3vw, 1.5rem); }
+    .assessment-content p { color: var(--muted); line-height: 1.55; }
+    .assessment-options { display: grid; gap: .55rem; margin-top: .95rem; }
+
+    .assessment-option {
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: #0b162c;
+    }
+
+    .assessment-option[open] { border-color: #527d92; }
+    .assessment-option summary { padding: .45rem .85rem; border-radius: inherit; font-weight: 700; }
+
+    .assessment-letter {
+      display: grid;
+      place-items: center;
+      width: 1.85rem;
+      height: 1.85rem;
+      border-radius: .4rem;
+      background: #19334c;
+      color: var(--cyan);
+      font-size: .85rem;
+      font-weight: 800;
+    }
+
+    .assessment-finding { padding: .1rem .85rem .85rem; }
+
+    @media (min-width: 53rem) {
+      .vitals { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .history { display: grid; align-items: start; gap: 1rem; }
+      .history h2 { margin: 0; }
+    }
+
+    @media (max-width: 28rem) {
+      .cover, .panel { border-radius: 1rem; }
+      .cover::after { right: -17rem; }
+    }
+    .history p {
+      color: #f3f8ff;
+      font-weight: 750;
+      line-height: 1.65;
+    }
+
+    .case-navigation {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .65rem;
+    }
+
+    .case-navigation .action:only-child { margin-inline-start: auto; }
+
+    .action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      min-height: 3rem;
+      padding: .55rem 1rem;
+      border: 1px solid transparent;
+      border-radius: .65rem;
+      background: var(--cyan);
+      color: #07152a;
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 800;
+      letter-spacing: .075em;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .action:hover { background: #b0f7ff; }
+    .action.secondary { border-color: var(--line); background: #14223b; color: inherit; }
+    .action.secondary:hover { border-color: var(--cyan); }
+
+    .discussion { max-width: none; }
+    .discussion .screen-title { font-size: clamp(2rem, 6vw, 4rem); }
+    .discussion-layout { display: grid; gap: 1rem; align-items: start; }
+    .discussion-layout > *, .question-panel { min-width: 0; }
+    .question-panel { display: grid; gap: clamp(1.6rem, 6vw, 3.5rem); }
+    .question-panel h2, .question-panel .question-link {
+      margin: 0;
+      font-size: clamp(1.5rem, 3.4vw, 2.65rem);
+      font-weight: 780;
+      line-height: 1.22;
+      letter-spacing: -.025em;
+    }
+
+    .question-count {
+      color: var(--muted);
+      font-size: .83rem;
+      font-weight: 720;
+      letter-spacing: .06em;
+    }
+
+    .question-link {
+      display: block;
+      color: var(--cyan);
+      text-decoration-color: #67edff88;
+      text-underline-offset: .15em;
+    }
+
+    .question-link:hover { color: #b0f7ff; }
+    .question-link small {
+      display: block;
+      margin-top: .8rem;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: normal;
+    }
+
+    .discussion .vitals { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+
+    @media (min-width: 53rem) {
+      .history { grid-template-columns: 9rem 1fr; }
+      .discussion-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+    }
+
+    main:has(.lineup:not([hidden])) { width: 100%; padding: 0; }
+    .lineup {
+      --character-width: clamp(9rem, 15vw, 12.5rem);
+      min-height: 100svh;
+      padding: clamp(.85rem, 3vw, 2.5rem);
+      background: radial-gradient(ellipse at 50% 0%, #233951, #101a2e 54%, #080f24 90%);
+    }
+
+    .lineup-content { max-width: 82rem; margin-inline: auto; }
+    .lineup-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      margin-bottom: clamp(1.25rem, 4vw, 2.75rem);
+    }
+
+    .lineup-header .back { margin: 0; }
+    .lineup-title {
+      margin-bottom: .7rem;
+      font-size: clamp(2.2rem, 6vw, 4.25rem);
+      letter-spacing: -.055em;
+    }
+
+    .lineup-intro { margin-bottom: 1.5rem; color: var(--muted); line-height: 1.5; }
+    .lineup-grid {
+      display: grid;
+      grid-template-columns: repeat(5, var(--character-width));
+      justify-content: center;
+      gap: clamp(.45rem, 1.2vw, 1rem);
+    }
+
+    .character {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: var(--character-width);
+      min-height: 20.25rem;
+      overflow: hidden;
+      padding: 0;
+      border: 1px solid #41536d;
+      border-radius: .8rem;
+      background: #111d34;
+      color: inherit;
+      text-align: left;
+      transform-origin: top left;
+    }
+
+    button.character { font: inherit; cursor: pointer; }
+    button.character:hover { border-color: var(--cyan); }
+    .character-description { display: block; padding: .7rem .55rem; }
+    .character-name { display: block; margin-bottom: .45rem; font-size: .85rem; font-weight: 800; }
+    .character-signs { display: block; color: #c5d4e9; font-size: .72rem; line-height: 1.42; }
+    .character-signs > span { display: list-item; margin-left: .85rem; list-style: disc; }
+
+    .spotlight {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      gap: clamp(.85rem, 4vw, 3rem);
+      max-width: 62rem;
+      margin-inline: auto;
+    }
+
+    .spotlight .character { zoom: 2; }
+    .spotlight .examples { line-height: 1.55; }
+    .examples ul { margin: 0; padding-inline-start: 1.3rem; }
+    .examples li + li { margin-top: .45rem; }
+    .lineup.is-focused .lineup-grid {
+      display: flex;
+      justify-content: start;
+      gap: .45rem;
+      margin: 1rem auto 0;
+      max-width: 62rem;
+    }
+
+    .lineup.is-focused .lineup-grid .character { zoom: .1; }
+    .lineup.is-focused .lineup-navigation .action { margin-inline-end: auto; }
+    .lineup-navigation {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      max-width: 62rem;
+      margin: 1.25rem auto 0;
+    }
+
+    .lineup-navigation p { color: var(--muted); }
+
+    .portrait {
+      position: relative;
+      display: block;
+      flex: none;
+      height: 11rem;
+      overflow: hidden;
+      isolation: isolate;
+      border-bottom: 1px solid #455874;
+      background: radial-gradient(ellipse at 50% 39%, var(--halo), #10182b 76%);
+    }
+
+    .portrait::after {
+      position: absolute;
+      z-index: -1;
+      right: 15%;
+      bottom: 2%;
+      left: 15%;
+      height: 18%;
+      border-radius: 50%;
+      background: #03081085;
+      filter: blur(.4rem);
+      content: "";
+    }
+
+    .person {
+      position: absolute;
+      inset: auto 0 0;
+      width: 8rem;
+      height: 10.1rem;
+      margin-inline: auto;
+      transform-origin: center bottom;
+    }
+
+    .person span { position: absolute; display: block; }
+    .torso {
+      z-index: 2;
+      right: 18%;
+      bottom: -10%;
+      left: 18%;
+      height: 52%;
+      border-radius: 42% 42% 14% 14% / 27% 27% 8% 8%;
+      background: linear-gradient(106deg, #0006, transparent 32%, #fff2 58%, #0007), var(--shirt);
+      box-shadow: inset 0 .15rem .35rem #ffffff35;
+      transform-origin: center bottom;
+      animation: breathe var(--breath, 2.8s) ease-in-out infinite;
+    }
+
+    .torso::after {
+      position: absolute;
+      inset: 4% 29% auto;
+      height: 19%;
+      border-radius: 0 0 48% 48%;
+      border-bottom: .17rem solid #0007;
+      content: "";
+    }
+
+    .arm {
+      z-index: 1;
+      bottom: -8%;
+      width: 22%;
+      height: 44%;
+      border-radius: 50% 50% 32% 44%;
+      background: linear-gradient(90deg, #0006, #fff2, #0006), var(--shirt);
+      transform-origin: center top;
+    }
+
+    .arm.left { left: 16%; transform: rotate(13deg); }
+    .arm.right { right: 16%; transform: rotate(-13deg); }
+    .arm::after {
+      position: absolute;
+      right: 12%;
+      bottom: -14%;
+      left: 12%;
+      height: 28%;
+      border-radius: 40%;
+      background: var(--skin);
+      content: "";
+    }
+
+    .head {
+      z-index: 3;
+      top: 9%;
+      left: 30%;
+      width: 40%;
+      height: 45%;
+      transform-origin: center 88%;
+    }
+
+    .neck {
+      z-index: 2;
+      left: 41%;
+      top: 47%;
+      width: 18%;
+      height: 15%;
+      border-radius: 0 0 40% 40%;
+      background: linear-gradient(#0006, transparent), var(--skin);
+    }
+
+    .ears {
+      inset: 36% -8% 29%;
+      border-radius: 45%;
+      background: linear-gradient(#0002, #0004), var(--skin);
+    }
+
+    .face {
+      inset: 0;
+      border-radius: 42% 42% 46% 46% / 36% 36% 56% 55%;
+      background: radial-gradient(ellipse at 24% 62%, var(--flush, transparent), transparent 25%),
+        radial-gradient(ellipse at 77% 62%, var(--flush, transparent), transparent 25%),
+        radial-gradient(ellipse at 34% 34%, #fff5, transparent 52%),
+        linear-gradient(109deg, transparent 35%, #0005 100%), var(--skin);
+      box-shadow: .15rem .22rem .4rem #05060c52;
+    }
+
+    .hair {
+      inset: -8% -2% auto;
+      height: var(--hair-height, 35%);
+      border-radius: var(--hair-shape, 48% 53% 23% 14%);
+      background: linear-gradient(130deg, #ffffff24, transparent 48%, #0008), var(--hair);
+      box-shadow: inset 0 -.15rem #0004;
+      transform: rotate(var(--hair-angle, -5deg));
+    }
+
+    .eye {
+      top: 44%;
+      width: 23%;
+      height: var(--eye-height, 10%);
+      overflow: hidden;
+      border-radius: 55%;
+      background: #f9eee5;
+      outline: 1px solid #362723b0;
+      transform: rotate(var(--eye-angle, 0deg));
+    }
+
+    .eye.left { left: 16%; }
+    .eye.right { right: 16%; }
+    .eye::after {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--pupil, 34%);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #191d25;
+      content: "";
+    }
+
+    .brow {
+      top: 34%;
+      width: 24%;
+      height: 6%;
+      border-radius: 50%;
+      background: var(--hair);
+    }
+
+    .brow.left { left: 15%; transform: rotate(var(--brow-angle, -7deg)); }
+    .brow.right { right: 15%; transform: rotate(calc(-1 * var(--brow-angle, -7deg))); }
+    .nose {
+      top: 47%;
+      left: 44%;
+      width: 12%;
+      height: 16%;
+      border-radius: 60%;
+      box-shadow: .1rem .12rem .1rem #50332780;
+    }
+
+    .mouth {
+      top: 72%;
+      left: 39%;
+      width: 22%;
+      height: var(--mouth-height, 6%);
+      border-radius: 55%;
+      background: #743d3a;
+      box-shadow: 0 .12rem #ffd8ca48;
+    }
+
+    .drop {
+      z-index: 5;
+      top: var(--drop-top);
+      left: var(--drop-left);
+      width: .24rem;
+      height: .42rem;
+      border-radius: 55% 60% 68% 70%;
+      background: #a4e8ff;
+      opacity: 0;
+      animation: sweat 1.7s var(--delay) ease-in infinite;
+    }
+
+    .cholinergic { --skin: #bd8a6a; --shirt: #396b78; --hair: #22232d; --halo: #2d596e; --pupil: 15%; --brow-angle: -20deg; --mouth-height: 9%; }
+    .anticholinergic { --skin: #e5ad91; --shirt: #87536d; --hair: #6a3930; --halo: #674254; --pupil: 62%; --flush: #df5177c9; --hair-height: 35%; --hair-angle: 11deg; --eye-height: 14%; --mouth-height: 13%; }
+    .sympathomimetic { --skin: #a56c54; --shirt: #93633f; --hair: #2a1d24; --halo: #624f3b; --pupil: 62%; --hair-height: 27%; --brow-angle: 21deg; --eye-height: 13%; }
+    .opioid { --skin: #d2a68e; --shirt: #4b568b; --hair: #393141; --halo: #3b4f79; --pupil: 16%; --eye-height: 5%; --breath: 5.5s; --mouth-height: 9%; }
+    .sedative { --skin: #8c5c48; --shirt: #456a60; --hair: #201e29; --halo: #3d6058; --eye-height: 6%; --breath: 4.2s; --hair-height: 40%; --hair-shape: 60% 42% 55% 16%; }
+
+    .cholinergic .arm.right { animation: twitch 1.45s steps(1, end) infinite; }
+    .anticholinergic .head { animation: restless 1.35s ease-in-out infinite; }
+    .sympathomimetic .person { animation: agitate .62s ease-in-out infinite; }
+    .opioid .head { animation: nod 5s ease-in-out infinite alternate; }
+    .sedative .person { animation: sway 3.8s ease-in-out infinite alternate; }
+    .lineup.paused .portrait * { animation-play-state: paused; }
+
+    @keyframes breathe {
+      0%, 100% { scale: 1 1; }
+      42% { scale: 1.045 1.07; }
+    }
+
+    @keyframes sweat {
+      5% { opacity: .95; }
+      65% { opacity: .75; }
+      100% { opacity: 0; translate: .12rem 1.1rem; }
+    }
+
+    @keyframes twitch {
+      0%, 29%, 45%, 80%, 100% { transform: rotate(-13deg); }
+      36%, 58% { transform: rotate(-23deg) translateY(-.22rem); }
+    }
+
+    @keyframes restless {
+      0%, 100% { transform: rotate(-9deg) translateX(-.12rem); }
+      45%, 64% { transform: rotate(10deg) translateX(.22rem); }
+    }
+
+    @keyframes agitate {
+      0%, 100% { transform: rotate(-4deg) translateY(.08rem); }
+      35% { transform: rotate(4deg) translate(.2rem, -.22rem); }
+      68% { transform: rotate(2deg) translate(-.14rem, -.08rem); }
+    }
+
+    @keyframes nod {
+      0% { transform: rotate(8deg) translateY(.12rem); }
+      100% { transform: rotate(20deg) translateY(.4rem); }
+    }
+
+    @keyframes sway {
+      0% { transform: rotate(-12deg); }
+      100% { transform: rotate(9deg) translateY(.17rem); }
+    }
+
+    @media (max-width: 50rem) {
+      .lineup-grid { grid-template-columns: repeat(auto-fit, var(--character-width)); }
+      .spotlight { grid-template-columns: minmax(0, 1fr); }
+      .character { min-height: 17.5rem; }
+      .portrait { height: 8rem; }
+      .person { scale: .76; }
+    }
+
+    @media (max-width: 24rem) {
+      .lineup { --character-width: 8.75rem; }
+      .lineup-grid { gap: .4rem; }
+    }
+  </style>
 </head>
 <body>
-<main id="lesson" class="scalar-home">
-  <header class="topbar">
-    <div class="wrap">
-      <div class="brand">
-        <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32"><rect x="1" y="1" width="30" height="30" rx="9" fill="#006858"/><path d="M6 17h5l3-6 4 10 3-6h5" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Ventilator Academy
+  <main>
+    <section class="cover" id="home" aria-labelledby="home-title">
+      <h1 class="title" id="home-title" tabindex="-1">CASE <span>DISCUSSION</span></h1>
+      <a class="start" href="#cases" data-route>START <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    </section>
+
+    <section class="screen" id="cases" aria-labelledby="cases-title" hidden>
+      <a class="back" href="#home" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to start</a>
+      <h1 class="screen-title" id="cases-title" tabindex="-1">Select a case</h1>
+      <a class="case-link" href="#case-01" data-route>CASE 01 <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    </section>
+
+    <section class="screen" id="case-01" aria-labelledby="case-title" hidden>
+      <a class="back" href="#cases" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to cases</a>
+      <h1 class="screen-title" id="case-title" tabindex="-1">CASE 01</h1>
+      <div class="clinical-layout">
+        <section class="panel history" aria-labelledby="history-title">
+          <h2 id="history-title">Initial history</h2>
+          <p>A 35-year-old previously healthy male is brought to the emergency department by his relatives with altered sensorium and two episodes of vomiting. He was found lying on the floor in his bedroom. He was last seen well three hours prior to presentation.</p>
+        </section>
+
+        <div id="bedside-monitor">
+          <section class="panel monitor" aria-labelledby="vitals-title">
+            <div class="monitor-header">
+              <h2 id="vitals-title">ICU monitor</h2>
+              <button class="monitor-control" id="monitor-control" type="button">Pause monitor</button>
+            </div>
+            <div class="ecg-monitor">
+              <div class="strip-header">
+                <h3>Lead II</h3>
+                <p>Simulated ECG</p>
+              </div>
+              <canvas class="ecg" id="ecg" role="img" aria-label="Simulated Lead II ECG waveform"></canvas>
+            </div>
+            <dl class="vitals monitor-readouts" aria-label="Vital signs">
+              <div class="readout heart-rate"><dt>Heart rate</dt><dd><span class="value">48</span><span class="unit">beats/min</span></dd></div>
+              <div class="readout saturation"><dt>SpO<sub>2</sub></dt><dd><span class="value">88%</span><span class="unit">room air</span></dd></div>
+              <div class="readout respiration"><dt>Respiratory rate</dt><dd><span class="value">28</span><span class="unit">breaths/min</span></dd></div>
+              <div class="readout pressure"><dt>Blood pressure</dt><dd><span class="value">86/54</span><span class="unit">mmHg</span></dd></div>
+              <div class="readout temperature"><dt>Temperature</dt><dd><span class="value">36.4</span><span class="unit">&deg;C</span></dd></div>
+              <div class="readout consciousness"><dt>GCS</dt><dd><span class="value">9/15</span><span class="unit">E2 V2 M5</span></dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <details class="panel assessment">
+          <summary>How will you assess the patient?</summary>
+          <div class="assessment-content">
+            <div class="assessment-options">
+              <details class="assessment-option">
+                <summary><span class="assessment-letter" aria-hidden="true">A</span> Airway</summary>
+                <p class="assessment-finding">Gurgling, copious oral secretions and weak cough.</p>
+              </details>
+              <details class="assessment-option">
+                <summary><span class="assessment-letter" aria-hidden="true">B</span> Breathing</summary>
+                <p class="assessment-finding">Bilateral chest expansion, increased work of breathing, bilateral diffuse rhonchi and coarse crepitations.</p>
+              </details>
+              <details class="assessment-option">
+                <summary><span class="assessment-letter" aria-hidden="true">C</span> Circulation</summary>
+                <p class="assessment-finding">Weak peripheral pulses, capillary refill 4 sec and sinus bradycardia.</p>
+              </details>
+              <details class="assessment-option">
+                <summary><span class="assessment-letter" aria-hidden="true">D</span> Disability</summary>
+                <p class="assessment-finding">GCS E2V2M5, bilateral 2 mm reactive pupils, glucose 112 mg/dL and no obvious lateralizing signs.</p>
+              </details>
+              <details class="assessment-option">
+                <summary><span class="assessment-letter" aria-hidden="true">E</span> Exposure</summary>
+                <p class="assessment-finding">Profuse sweating, generalized muscle fasciculations and no external trauma.</p>
+              </details>
+            </div>
+          </div>
+        </details>
+        <nav class="case-navigation" aria-label="Case discussion">
+          <a class="action" href="#question-1" data-route>NEXT <span aria-hidden="true">&rarr;</span></a>
+        </nav>
       </div>
-      <button class="control" id="fullscreen" type="button">
-        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H3v4m10-4h4v4m0 6v4h-4M3 13v4h4"/></svg>
-        <span>Fullscreen</span>
-      </button>
-    </div>
-  </header>
-
-  <nav class="wrap lesson-nav" aria-label="Lessons">
-    <a href="#lesson-1" id="nav-one" aria-current="page">1 · Pressure–time scalar</a>
-    <a href="#lesson-2" id="nav-two">2 · PEEP</a>
-    <a href="#lesson-3" id="nav-three">3 · Airway resistance</a>
-  </nav>
-  <div class="wrap" id="lesson-one">
-    <header class="intro scalar-intro">
-      <p class="kicker">Lesson 1</p>
-      <h1>Pressure–time scalar</h1>
-      <p>One pressure-controlled breath</p>
-    </header>
-
-    <div class="scalar-toolbar">
-    <div class="scalar-phases" aria-label="Breath phases">
-      <a class="control scalar-phase" data-scalar-phase="0" href="#pressure-baseline"><span aria-hidden="true"></span>Baseline (PEEP)</a>
-      <a class="control scalar-phase" data-scalar-phase="1" href="#pressure-rise"><span aria-hidden="true"></span>Pressure rise</a>
-      <a class="control scalar-phase" data-scalar-phase="2" href="#pressure-inspiration"><span aria-hidden="true"></span>Inspiration</a>
-      <a class="control scalar-phase" data-scalar-phase="3" href="#pressure-fall"><span aria-hidden="true"></span>Pressure falls</a>
-      <a class="control scalar-phase" data-scalar-phase="4" href="#pressure-expiration"><span aria-hidden="true"></span>Back to baseline</a>
-    </div>
-    <div class="scalar-actions">
-      <div class="controls" aria-label="Waveform playback">
-        <button class="control scalar-play" id="scalar-play" type="button">Play full breath</button>
-        <button class="control" id="scalar-restart" type="button">Reset</button>
-      </div>
-      <button class="control" id="scalar-next" type="button">Next phase</button>
-    </div>
-    </div>
-
-    <section class="scalar-explanation" aria-labelledby="scalar-phase-title">
-      <p class="kicker" id="scalar-phase-progress">Phase 1 of 5</p>
-      <div id="scalar-phase-copy" aria-live="polite" aria-atomic="true">
-        <h2 id="scalar-phase-title">Baseline at PEEP</h2>
-        <p id="scalar-phase-detail">Before the breath, airway pressure is at PEEP 5 and the lungs are at their resting volume.</p>
+    </section>
+    <section class="screen discussion" id="discussion" aria-labelledby="discussion-title" hidden>
+      <h1 class="screen-title" id="discussion-title" tabindex="-1">CASE 01</h1>
+      <div class="discussion-layout">
+        <section class="panel question-panel" aria-labelledby="question-text">
+          <p class="question-count" id="question-count"></p>
+          <h2 id="question-text" tabindex="-1"></h2>
+          <nav class="case-navigation" aria-label="Discussion questions">
+            <a class="action secondary" id="previous-question" href="#case-01" data-route>PREVIOUS</a>
+            <a class="action" id="next-question" href="#question-2" data-route>NEXT <span aria-hidden="true">&rarr;</span></a>
+          </nav>
+        </section>
+        <div id="discussion-monitor"></div>
       </div>
     </section>
 
-    <div class="scalar-stage" id="scalar-stage">
-      <section class="panel scalar-chart" id="scalar-chart" aria-labelledby="scalar-chart-title">
-        <header><h2 id="scalar-chart-title">Airway pressure</h2><output id="scalar-pressure">5.0 cm H₂O</output></header>
-        <svg viewBox="0 0 640 330" role="group" aria-labelledby="scalar-plot-title scalar-plot-desc">
-          <title id="scalar-plot-title">Airway pressure over a full pressure-controlled breath</title>
-          <desc id="scalar-plot-desc">The waveform starts at PEEP 5, rises to 15, stays at 15 during inspiration, then drops to PEEP 5 for expiration. Select a labeled segment, pressure reference or axis to open its walkthrough.</desc>
-          <rect x="64" y="34" width="546" height="232" rx="7" fill="#0d1926"/>
-          <rect id="scalar-band" x="64" y="34" width="58" height="232" fill="#68ddc3" opacity=".12"/>
-          <path id="scalar-grid" stroke="#2b3d51" fill="none"/>
-          <path d="M64 34V266H610" stroke="#7d91a8" stroke-width="1.3" fill="none"/>
-          <path id="scalar-zero" stroke="#798da1" stroke-dasharray="3 6"/>
-          <path id="scalar-peep" stroke="#6f9c9b" stroke-dasharray="4 6"/>
-          <g id="scalar-ticks" fill="#b3c4d8" font-size="15"></g>
-          <g id="scalar-waveform" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></g>
-          <path id="scalar-cursor" stroke="#dde9f7" stroke-width="1.2" stroke-opacity=".7"/>
-          <circle id="scalar-dot" r="6" stroke="#eef6ff" stroke-width="2"/>
-          <g font-size="14" font-weight="650">
-            <a class="scalar-plot-link" href="#pressure-axis" aria-label="Pressure axis"><rect class="scalar-label-hit" x="64" y="4" width="147" height="24" rx="4"/><text x="65" y="22">Pressure (cm H₂O)</text></a>
-            <a class="scalar-plot-link" href="#pressure-time" aria-label="Time axis"><rect class="scalar-label-hit" x="292" y="297" width="88" height="28" rx="4"/><text x="336" y="316" text-anchor="middle">Time (s)</text></a>
-            <a class="scalar-plot-link" href="#pressure-baseline" aria-label="Baseline pressure, PEEP 5"><rect class="scalar-label-hit" x="69" y="222" width="76" height="22" rx="4"/>
-              <line x1="101" y1="210" x2="101" y2="223"/><text x="76" y="240">Baseline</text>
-            </a>
-            <a class="scalar-plot-link" href="#pressure-rise" aria-label="Pressure rise"><rect class="scalar-label-hit" x="68" y="132" width="56" height="25" rx="4"/>
-              <line x1="119" y1="157" x2="134" y2="157"/><text x="73" y="149">Rise</text>
-            </a>
-            <a class="scalar-plot-link" href="#pressure-inspiration" aria-label="Inspiration"><rect class="scalar-label-hit" x="170" y="109" width="91" height="24" rx="4"/>
-              <line x1="211" y1="94" x2="211" y2="107"/><text x="176" y="126">Inspiration</text>
-            </a>
-            <a class="scalar-plot-link" href="#pressure-peak" aria-label="Peak inspiratory pressure, PIP 15"><rect class="scalar-label-hit" x="203" y="46" width="69" height="25" rx="4"/>
-              <line x1="233" y1="90" x2="233" y2="72"/><text x="211" y="64">PIP 15</text>
-            </a>
-            <a class="scalar-plot-link" href="#pressure-fall" aria-label="Pressure falls"><rect class="scalar-label-hit" x="320" y="136" width="109" height="25" rx="4"/>
-              <line x1="321" y1="149" x2="286" y2="149"/><text x="326" y="153">Pressure falls</text>
-            </a>
-            <a class="scalar-plot-link" href="#pressure-expiration" aria-label="Back to baseline during expiration"><rect class="scalar-label-hit" x="400" y="222" width="129" height="21" rx="4"/>
-              <line x1="401" y1="210" x2="401" y2="224"/><text x="407" y="240">Back to baseline</text>
-            </a>
-            <a class="scalar-plot-link" href="#pressure-baseline" aria-label="PEEP 5 baseline reference"><rect class="scalar-label-hit" x="539" y="181" width="66" height="25" rx="4"/><text x="601" y="200" text-anchor="end">PEEP 5</text></a>
-            <a class="scalar-plot-link" href="#pressure-zero" aria-label="Atmospheric zero reference"><rect class="scalar-label-hit" x="464" y="242" width="141" height="23" rx="4"/><text x="601" y="256" text-anchor="end">Atmospheric zero</text></a>
-          </g>
-        </svg>
-      </section>
-      <section class="panel anatomy scalar-body" aria-labelledby="scalar-body-title">
-        <header><h2 id="scalar-body-title">Transparent respiratory anatomy</h2></header>
-        <div id="scalar-anatomy"></div>
-        <div class="anatomy-footer"><span id="scalar-body-state">Lungs at the resting volume</span></div>
-      </section>
-    </div>
-
-    <details id="gradient-exercise" class="scalar-practice">
-      <summary>Practice with pressure gradients</summary>
-    <fieldset class="preset-area">
-      <legend>Alveolar pressure <span class="subtitle">(cm H₂O)</span></legend>
-      <div class="presets">
-        <button class="preset" type="button" data-mode="equal" aria-label="Equal pressure, 0 centimeters of water" aria-pressed="true"><span class="symbol" aria-hidden="true">=</span><span><strong>Equal</strong><small>No net flow</small></span><span class="value" aria-hidden="true">0</span></button>
-        <button class="preset" type="button" data-mode="negative" aria-label="Negative alveolar pressure, minus 1 centimeter of water" aria-pressed="false"><span class="symbol" aria-hidden="true">−</span><span><strong>Negative</strong><small>Air flows in</small></span><span class="value" aria-hidden="true">−1</span></button>
-        <button class="preset" type="button" data-mode="positive" aria-label="Positive alveolar pressure, plus 1 centimeter of water" aria-pressed="false"><span class="symbol" aria-hidden="true">+</span><span><strong>Positive</strong><small>Air flows out</small></span><span class="value" aria-hidden="true">+1</span></button>
-      </div>
-    </fieldset>
-
-    <div class="animation-bar">
-      <div class="controls" aria-label="Animation controls">
-        <button class="control" id="play-toggle" type="button">Pause</button>
-        <button class="control" id="slow-toggle" type="button" aria-pressed="false">Slow · ¼ speed</button>
-        <button class="control" id="reset" type="button">Reset</button>
-      </div>
-      <p id="readout">Airway opening 0 · Alveoli 0 cm H₂O</p>
-    </div>
-
-    <div class="stage">
-      <section class="panel chart" aria-labelledby="chart-title">
-        <header>
-          <h2 id="chart-title">Airway opening pressure over time</h2>
-          <p class="subtitle">Pressure measured at the open mouth, relative to the atmosphere.</p>
+    <section class="lineup" id="toxidromes" aria-labelledby="lineup-title" hidden>
+      <div class="lineup-content">
+        <header class="lineup-header">
+          <a class="back" href="#question-5" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to question</a>
+          <button class="monitor-control" id="lineup-motion" type="button">Pause animation</button>
         </header>
-        <svg viewBox="0 0 480 256" role="img" aria-labelledby="plot-title plot-desc">
-          <title id="plot-title">Airway opening pressure and time axes</title>
-          <desc id="plot-desc">The vertical axis is airway opening pressure in centimeters of water and the horizontal axis is time. A dashed horizontal line marks atmospheric zero.</desc>
-          <path d="M76 57H450 M76 84H450 M76 138H450 M76 165H450 M144 32V193 M213 32V193 M282 32V193 M351 32V193 M420 32V193" stroke="#e3ebed" fill="none"/>
-          <path d="M76 112H450" stroke="#087a72" stroke-width="2" stroke-dasharray="5 4"/>
-          <path d="M76 32V193H450" stroke="#627b88" stroke-width="1.4" fill="none"/>
-          <path d="M70 57H76M70 84H76M70 112H76M70 138H76M70 165H76M76 193V199M144 193V199M213 193V199M282 193V199M351 193V199M420 193V199" stroke="#627b88" fill="none"/>
-          <g fill="#526a77" font-size="14" text-anchor="end">
-            <text x="64" y="62">+2</text><text x="64" y="89">+1</text><text x="64" y="117" fill="#006858" font-weight="700">0</text><text x="64" y="143">−1</text><text x="64" y="170">−2</text>
-          </g>
-          <g fill="#526a77" font-size="14" text-anchor="middle">
-            <text x="76" y="217">0</text><text x="144" y="217">1</text><text x="213" y="217">2</text><text x="282" y="217">3</text><text x="351" y="217">4</text><text x="420" y="217">5</text>
-            <text x="263" y="244" fill="#132b39">Time (s)</text>
-          </g>
-          <text transform="translate(23 115) rotate(-90)" fill="#132b39" font-size="14" text-anchor="middle">Pressure (cm H₂O)</text>
-          <rect x="296" y="89" width="153" height="22" rx="4" fill="#fff"/>
-          <text x="444" y="104" fill="#006858" text-anchor="end" font-size="14" font-weight="700">Atmospheric zero</text>
-        </svg>
-        <p class="chart-note"><span class="line-key" aria-hidden="true"></span><span>The dashed line marks atmospheric zero.</span></p>
-      </section>
-
-      <section class="panel anatomy" aria-labelledby="anatomy-title">
-        <header>
-          <h2 id="anatomy-title">Respiratory anatomy</h2>
-          <p class="subtitle">Follow the air particles through the open airway.</p>
-        </header>
-        <svg viewBox="0 0 480 320" role="img" aria-labelledby="body-title body-desc">
-          <title id="body-title">Transparent respiratory anatomy</title>
-          <desc id="body-desc">A translucent head and torso show the mouth, trachea, bronchi, paired lungs and diaphragm. Air particles illustrate direction.</desc>
-          <defs>
-            <linearGradient id="skin" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#a3c7d7" stop-opacity=".24"/><stop offset="1" stop-color="#79a9be" stop-opacity=".06"/></linearGradient>
-            <radialGradient id="lung"><stop stop-color="#fbb0bc" stop-opacity=".76"/><stop offset="1" stop-color="#bf6584" stop-opacity=".44"/></radialGradient>
-          </defs>
-          <g fill="none" stroke="#a7c8d7" opacity=".14"><ellipse cx="240" cy="163" rx="101" ry="128"/><ellipse cx="240" cy="163" rx="118" ry="144"/></g>
-          <path d="M214 13C234 3 259 9 271 26C280 39 280 55 271 69L263 82V100C264 105 278 110 296 115C324 122 342 137 351 163L378 290Q384 314 363 314Q352 314 347 301L323 214L320 314H160L157 214L133 301Q128 314 117 314Q96 314 102 290L129 163C138 137 156 122 184 115C202 110 215 105 216 100V81L210 78Q203 75 203 66L203 62L196 59Q192 57 195 52L203 41Q203 23 214 13Z" fill="url(#skin)" stroke="#769bac" stroke-width="1.4"/>
-          <path d="M240 115V274M163 153Q195 128 235 150M245 150Q285 128 317 153M157 174Q191 150 235 174M245 174Q289 150 323 174M158 197Q194 174 235 197M245 197Q286 174 322 197M162 220Q197 200 235 220M245 220Q283 200 318 220M164 242Q198 224 234 241M246 241Q282 224 316 242" fill="none" stroke="#b9d0d9" stroke-width="2.4" opacity=".23"/>
-          <g id="left-lung">
-            <path d="M226 134C214 120 201 125 188 138C171 154 159 178 155 203C150 231 158 253 175 259Q194 266 221 252C231 242 233 223 231 203L229 155Q230 141 226 134Z" fill="url(#lung)" stroke="#f3a4bb" stroke-width="1.6"/>
-            <path d="M155 209Q188 206 228 167M160 238Q197 226 228 200" fill="none" stroke="#ffd4df" opacity=".36" stroke-width="1.4"/>
-          </g>
-          <g id="right-lung">
-            <path d="M253 134C266 120 279 125 292 138C309 154 321 179 325 203C330 232 321 252 304 259Q282 268 261 254C250 248 249 235 253 221Q257 204 251 195Q247 188 249 172L251 151Q249 141 253 134Z" fill="url(#lung)" stroke="#f3a4bb" stroke-width="1.6"/>
-            <path d="M325 222Q289 214 257 181" fill="none" stroke="#ffd4df" opacity=".36" stroke-width="1.4"/>
-          </g>
-          <path d="M204 65Q220 63 230 70Q240 77 240 99V152" fill="none" stroke="#75a7b9" stroke-width="13" stroke-linecap="round"/>
-          <path d="M240 151C234 163 216 168 202 186L187 213M240 151C247 163 265 168 279 186L294 213" fill="none" stroke="#75a7b9" stroke-width="11" stroke-linecap="round"/>
-          <path d="M204 65Q220 63 230 70Q240 77 240 99V151M240 151C234 163 216 168 202 186L187 213M240 151C247 163 265 168 279 186L294 213" fill="none" stroke="#27495a" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M202 185L181 191M214 174L204 161M188 211L170 222M279 185L300 191M266 174L276 161M293 211L311 222" fill="none" stroke="#96b7c0" stroke-width="4.5" stroke-linecap="round" opacity=".75"/>
-          <path d="M234 103H246M234 112H246M234 121H246M234 130H246M234 139H246" stroke="#b0cad5" opacity=".55" stroke-width="1.4"/>
-          <path id="diaphragm" d="M151 274 Q195 242 239 268 Q280 244 326 274" fill="none" stroke="#f1b986" stroke-width="3.5" stroke-linecap="round"/>
-          <defs>
-            <path id="stream-left" d="M176 64 L204 65 Q220 63 230 70 Q240 77 240 99 V151 C234 163 216 168 202 186 L187 213"/>
-            <path id="stream-right" d="M176 64 L204 65 Q220 63 230 70 Q240 77 240 99 V151 C247 163 265 168 279 186 L294 213"/>
-          </defs>
-          <g id="particles" aria-hidden="true"></g>
-          <g id="body-leaders" stroke="#91b1c0" stroke-width="1" fill="none" opacity=".9">
-            <path d="M198 69H139L125 59H80M248 126H314L328 112H401M264 169H338L351 157H401M166 219H131L117 229H73M312 271H349L362 281H421"/>
-          </g>
-          <g id="body-labels" fill="#dbeaf0" font-size="15" font-weight="600">
-            <text x="80" y="52">Mouth</text><text x="401" y="105" text-anchor="end">Trachea</text><text x="401" y="150" text-anchor="end">Bronchi</text><text x="73" y="222">Lungs</text><text x="421" y="300" text-anchor="end">Diaphragm</text>
-          </g>
-        </svg>
-        <div class="anatomy-footer"><span id="flow-label">No net airflow</span><span id="motion-label">Lungs at the reference position</span></div>
-      </section>
-    </div>
-
-    <section class="explanation" aria-labelledby="state-title" aria-live="polite" aria-atomic="true">
-      <h2 id="state-title">Equal pressure</h2>
-      <p id="state-detail">The alveoli and the airway opening are both at atmospheric pressure. With no pressure gradient, there is no net airflow. Particle motion is local and balanced.</p>
-    </section>
-    <p class="footer">The pressure presets and anatomy motion are illustrative. The opening stays at 0 cm H₂O because it is open to the atmosphere. Real alveolar pressure changes throughout a breath. <a href="https://www.ncbi.nlm.nih.gov/books/NBK538183/">Physiology reference</a></p>
-    </details>
-    <p class="footer">Illustrative pressure-controlled breath. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13519319/">Waveform reference</a></p>
-    <noscript><p class="footer">Turn on JavaScript to run the animation and controls.</p></noscript>
-  </div>
-  <section class="wrap scalar-detail" id="scalar-detail-page" aria-labelledby="scalar-detail-title" hidden>
-    <a class="control scalar-back" href="#lesson-1" id="scalar-back">Back to waveform</a>
-    <header class="intro scalar-intro">
-      <p class="kicker">Pressure–time scalar</p>
-      <h1 id="scalar-detail-title" tabindex="-1">Baseline pressure (PEEP)</h1>
-    </header>
-    <div class="scalar-detail-grid">
-      <section class="panel scalar-walkthrough" aria-labelledby="scalar-detail-question">
-        <p class="kicker" id="scalar-detail-progress">Question 1 of 4</p>
-        <h2 id="scalar-detail-question" tabindex="-1">What does the baseline show?</h2>
-        <div class="scalar-detail-controls" aria-label="Question controls">
-          <button class="control" type="button" id="scalar-detail-previous" disabled>Previous question</button>
-          <button class="control scalar-play" type="button" id="scalar-detail-reveal" aria-expanded="false" aria-controls="scalar-detail-answer">Show answer</button>
-          <button class="control" type="button" id="scalar-detail-next">Next question</button>
+        <h1 class="lineup-title" id="lineup-title" tabindex="-1">Clinical toxidromes</h1>
+        <p class="lineup-intro" id="lineup-intro">Select a character to see examples.</p>
+        <div class="spotlight" id="spotlight" hidden>
+          <div id="featured-character"></div>
+          <section class="panel examples" aria-labelledby="examples-title">
+            <h2 id="examples-title" tabindex="-1">Poisoning examples</h2>
+            <ul id="poisoning-examples"></ul>
+          </section>
         </div>
-        <p id="scalar-detail-answer" class="scalar-answer" aria-live="polite" aria-atomic="true" hidden></p>
-        <a class="control scalar-related" href="#lesson-2" id="scalar-detail-related" hidden>Explore PEEP</a>
-      </section>
-      <div id="scalar-detail-chart" class="scalar-detail-chart"></div>
-    </div>
-  </section>
-  <section class="wrap" id="lesson-two" aria-labelledby="peep-title" hidden>
-    <header class="intro">
-      <p class="kicker">Lesson 2</p>
-      <h1 id="peep-title">PEEP and the pressure baseline</h1>
-      <p>Positive end-expiratory pressure (PEEP) is pressure maintained at the airway opening at the end of expiration. Change the baseline and watch the alveoli come to equilibrium.</p>
-    </header>
-    <fieldset class="preset-area">
-      <legend>Set PEEP <span class="subtitle">(cm H₂O)</span></legend>
-      <div class="presets">
-        <button class="preset peep-preset" type="button" data-peep="0" aria-pressed="true"><strong>0 cm H₂O</strong><small>Atmospheric baseline</small></button>
-        <button class="preset peep-preset" type="button" data-peep="5" aria-pressed="false"><strong>5 cm H₂O</strong></button>
-        <button class="preset peep-preset" type="button" data-peep="10" aria-pressed="false"><strong>10 cm H₂O</strong></button>
-      </div>
-    </fieldset>
-    <div class="animation-bar">
-      <div class="controls" aria-label="PEEP animation controls">
-        <button class="control" id="peep-play" type="button">Pause</button>
-        <button class="control" id="peep-slow" type="button" aria-pressed="false">Slow · ¼ speed</button>
-        <button class="control" id="peep-replay" type="button">Replay</button>
-        <button class="control" id="peep-reset" type="button">Reset</button>
-      </div>
-      <p id="peep-time" class="subtitle">At equilibrium</p>
-    </div>
-    <section class="lung-volume" aria-labelledby="lung-volume-title">
-      <div class="volume-header">
-        <h2 id="lung-volume-title">Air left in the lungs</h2>
-        <p><span id="lung-volume-label">End-expiratory volume</span> <span id="lung-volume-current">2.50 L</span></p>
-      </div>
-      <div class="volume-track" aria-hidden="true"><span id="lung-volume-frc-fill"></span><span id="lung-volume-extra-fill"></span></div>
-      <div class="volume-key">
-        <span><i aria-hidden="true"></i> FRC at zero PEEP <b id="lung-volume-frc">2.50 L</b></span>
-        <span><i aria-hidden="true"></i> Extra volume from PEEP <b id="lung-volume-extra">+0 mL</b></span>
-      </div>
-      <div class="volume-significance" aria-live="polite" aria-atomic="true">
-        <h3 id="peep-significance-title">Why PEEP 0 matters</h3>
-        <p id="peep-significance-detail">At zero PEEP, the lungs still contain 2.50 L after a relaxed exhalation. This is the model’s FRC and the reference for any extra volume.</p>
-      </div>
-    </section>
-    <div class="stage">
-      <section class="panel chart peep-chart" aria-labelledby="peep-chart-title">
-        <header>
-          <h2 id="peep-chart-title">Pressure and flow after a PEEP change</h2>
-          <p class="subtitle">Positive flow is into the lungs. Negative flow is out.</p>
-        </header>
-        <ul class="plot-legend" aria-label="Chart key">
-          <li><span class="plot-key airway-key" aria-hidden="true"></span>Airway opening</li>
-          <li><span class="plot-key alveolar-key" aria-hidden="true"></span>Alveoli</li>
-          <li><span class="plot-key flow-key" aria-hidden="true"></span>Airflow</li>
-        </ul>
-        <svg viewBox="0 0 450 304" role="img" aria-labelledby="peep-plot-title peep-plot-desc">
-          <title id="peep-plot-title">Synchronized pressure and airflow plots</title>
-          <desc id="peep-plot-desc">The upper plot compares airway opening and alveolar pressure above atmospheric zero. The lower plot shows signed airflow over the same interval. The current values are provided below.</desc>
-          <rect x="48" y="23" width="380" height="104" rx="4" fill="#f3f7f7"/>
-          <rect x="48" y="168" width="380" height="92" rx="4" fill="#f3f7f7"/>
-          <path d="M48 23V127M143 23V127M238 23V127M333 23V127M428 23V127M48 168V260M143 168V260M238 168V260M333 168V260M428 168V260M48 39H428M48 81H428M48 177H428M48 251H428" fill="none" stroke="#d8e4e7"/>
-          <path d="M48 123H428M48 214H428" fill="none" stroke="#7d909a" stroke-dasharray="4 4"/>
-          <g fill="#385361" font-size="13">
-            <text x="48" y="15" font-weight="700">Pressure (cm H₂O)</text>
-            <text x="48" y="157" font-weight="700">Flow (L/s)</text>
-            <text x="39" y="44" text-anchor="end">10</text>
-            <text x="39" y="86" text-anchor="end">5</text>
-            <text x="39" y="128" text-anchor="end">0</text>
-            <text x="425" y="118" text-anchor="end">Atmospheric zero</text>
-            <text x="39" y="182" text-anchor="end">+0.5</text>
-            <text x="39" y="219" text-anchor="end">0</text>
-            <text x="39" y="256" text-anchor="end">−0.5</text>
-            <text x="238" y="298" text-anchor="middle">Time after change (s)</text>
-          </g>
-          <g fill="#385361" font-size="13" text-anchor="middle">
-            <text x="48" y="279">0</text><text x="143" y="279">2</text><text x="238" y="279">4</text><text x="333" y="279">6</text><text x="428" y="279">8</text>
-          </g>
-          <path id="peep-airway-path" class="airway-line"/>
-          <path id="peep-alveolar-path" class="alveolar-line"/>
-          <path id="peep-flow-path" class="flow-line"/>
-          <path id="peep-cursor" fill="none" stroke="#365260" stroke-opacity=".5"/>
-        </svg>
-      </section>
-      <section class="panel anatomy" id="peep-anatomy" aria-labelledby="peep-anatomy-title">
-        <header>
-          <h2 id="peep-anatomy-title">End-expiratory lung volume</h2>
-          <p class="subtitle">The passive lung settles at a larger volume as PEEP rises.</p>
-        </header>
-        <div id="peep-anatomy-picture"></div>
-        <div class="anatomy-footer"><span id="peep-flow-label">No net airflow</span></div>
-      </section>
-    </div>
-    <dl class="peep-values" aria-label="Current model values">
-      <div><dt>Airway opening</dt><dd><span id="peep-airway">0.0</span> cm H₂O</dd></div>
-      <div><dt>Alveolar pressure</dt><dd><span id="peep-alveolar">0.0</span> cm H₂O</dd></div>
-      <div><dt>Pressure gradient</dt><dd><span id="peep-gradient">0.0</span> cm H₂O</dd></div>
-      <div><dt>Airflow</dt><dd><span id="peep-flow">0.00</span> L/s</dd></div>
-    </dl>
-    <section class="explanation" aria-labelledby="peep-frc-title">
-      <h2 id="peep-frc-title">What is functional residual capacity?</h2>
-      <p>Functional residual capacity (FRC) is the air left in the lungs after a normal, relaxed exhalation. End-expiratory lung volume (EELV) is the air left at the end of exhalation at the selected PEEP. In this model, EELV equals FRC plus the extra volume held by PEEP.</p>
-    </section>
-    <section class="explanation" aria-labelledby="peep-principle">
-      <h2 id="peep-principle">Equal pressures mean zero flow</h2>
-      <p>Raising PEEP briefly drives air in and increases lung volume. Lowering it briefly lets air out. Once the pressures match, flow stops and the lung stays at its new resting volume.</p>
-    </section>
-    <section class="explanation" aria-labelledby="peep-clinical-title">
-      <h2 id="peep-clinical-title">Why the extra volume matters</h2>
-      <p>In patients, PEEP can help keep some lung units open at the end of exhalation, which may improve oxygenation. Extra volume can also come from stretching units that were already open. The simulator shows that stretching effect using fixed compliance. The extra volume alone cannot tell you how much lung was recruited.</p>
-    </section>
-    <p class="footer">The model uses an example FRC of 2.50 L and a fixed compliance of 50 mL/cm H₂O. Actual lung volumes and responses to PEEP vary. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10723770/">Research on lung recruitment and PEEP</a></p>
-  </section>
-  <section class="wrap" id="lesson-three" aria-labelledby="resistance-title" hidden>
-    <header class="intro">
-      <p class="kicker">Lesson 3</p>
-      <h1 id="resistance-title">Resistive airway pressure</h1>
-    </header>
-
-    <section class="panel resistance-questions" aria-labelledby="resistance-question-title">
-      <div class="question-header">
-        <div class="question-heading">
-          <p class="kicker" id="resistance-question-progress">Question 1 of 6</p>
-          <h2 id="resistance-question-title" tabindex="-1" aria-describedby="resistance-question-progress">Where does the ventilator measure pressure?</h2>
-        </div>
-        <div class="question-actions" aria-label="Question controls">
-          <button class="control" id="resistance-back" type="button" disabled>Back</button>
-          <button class="control" id="resistance-reveal" type="button" aria-expanded="false" aria-controls="resistance-answer">Show answer</button>
-          <button class="control question-primary" id="resistance-next" type="button">Next</button>
+        <div class="lineup-grid" id="character-lineup"></div>
+        <div class="lineup-navigation">
+          <p id="character-count" aria-live="polite"></p>
+          <button class="action" id="next-character" type="button">NEXT <span aria-hidden="true">&rarr;</span></button>
         </div>
       </div>
-      <div id="resistance-answer" class="question-answer" aria-live="polite" aria-atomic="true" hidden></div>
     </section>
+  </main>
 
-    <fieldset class="preset-area resistance-setting">
-      <legend>Airway resistance</legend>
-      <div class="presets">
-        <button class="control" type="button" data-airway-resistance="10" aria-pressed="false">Low</button>
-        <button class="control" type="button" data-airway-resistance="20" aria-pressed="true">Medium</button>
-        <button class="control" type="button" data-airway-resistance="40" aria-pressed="false">High</button>
-      </div>
-    </fieldset>
+  <script>
+    const screens = new Map(
+      Array.from(document.querySelectorAll('main > section'), screen => [screen.id, screen])
+    );
+    const questions = [
+      'What are the immediate life-threatening problems in this patient?',
+      'What is your interpretation of the ECG?',
+      'What are your differential diagnoses based on the available clinical findings?',
+      'What additional history would you obtain to establish the underlying aetiology?',
+      'Can you identify a clinical toxidrome based on the available findings?',
+      'What investigations would you request to evaluate the suspected poisoning?',
+      'Would you consider gastrointestinal decontamination in this patient? Justify your decision.',
+      'How would you manage this patient before confirmation of the toxic agent?'
+    ];
+    const toxidromeQuestion = 5;
+    const questionText = document.querySelector('#question-text');
+    const questionCount = document.querySelector('#question-count');
+    const previousQuestion = document.querySelector('#previous-question');
+    const nextQuestion = document.querySelector('#next-question');
+    let activeRoute;
 
-    <div class="stage">
-      <section class="panel anatomy resistance-diagram" aria-labelledby="resistance-diagram-title">
-        <header><h2 id="resistance-diagram-title">Where the pressures are measured</h2></header>
-        <div id="resistance-anatomy-picture"></div>
-        <div class="anatomy-footer"><span id="resistance-air-state">Air is still</span></div>
-      </section>
-      <section class="panel chart resistance-chart" aria-labelledby="resistance-chart-title">
-        <header><h2 id="resistance-chart-title">Compare the pressures</h2></header>
-        <div class="resistance-bars">
-          <div class="resistance-bar-label"><span>Airway opening</span><strong id="resistance-opening">5 cm H₂O</strong></div>
-          <div class="resistance-bar" aria-hidden="true"><span class="resistance-base"></span><span id="resistance-gap-fill" class="resistance-gap"></span></div>
-          <div class="resistance-bar-label"><span>Inside the alveoli</span><strong>5 cm H₂O</strong></div>
-          <div class="resistance-bar" aria-hidden="true"><span class="resistance-base"></span></div>
-          <div class="resistance-axis" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span></div>
-        </div>
-        <div class="resistance-total">
-          <h2>Resistive pressure gap</h2>
-          <p class="resistance-equation">Airway opening pressure − alveolar pressure</p>
-          <p class="resistance-result"><span id="resistance-factors">5 − 5</span> = <strong id="resistance-product">0</strong> cm H₂O</p>
-        </div>
-      </section>
-    </div>
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const monitor = document.querySelector('.monitor');
+    const bedsideMonitor = document.querySelector('#bedside-monitor');
+    const discussionMonitor = document.querySelector('#discussion-monitor');
+    const canvas = document.querySelector('#ecg');
+    const ecg = canvas.getContext('2d');
+    const monitorControl = document.querySelector('#monitor-control');
+    const beatInterval = 1.25;
+    let ecgWidth = 0;
+    let ecgHeight = 0;
+    let elapsed = .4;
+    let frame = null;
+    let previousFrame = null;
+    let frozen = reducedMotion.matches;
 
-    <template id="resistance-anatomy-overlay">
-      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <g id="resistance-overlay">
-          <path id="resistance-constriction" fill="#e9af78" fill-opacity=".85"/>
-          <g fill="none" stroke="#c0d6df" stroke-width="1.2">
-            <path d="M205 65H153L141 50H39"/>
-            <path d="M294 213H343L355 198H442"/>
-          </g>
-          <g fill="#dbeaf0" font-size="15" font-weight="650">
-            <text x="39" y="25">Airway opening</text>
-            <text x="442" y="173" text-anchor="end">Inside an alveolus</text>
-          </g>
-          <g fill="#fff" font-size="19" font-weight="750">
-            <text id="resistance-diagram-opening" x="39" y="45">5 cm H₂O</text>
-            <text x="442" y="193" text-anchor="end">5 cm H₂O</text>
-          </g>
-          <circle id="resistance-mouth-marker" cx="205" cy="65" r="3.2" fill="#a5ffed"/>
-          <circle id="resistance-alveolus-marker" cx="294" cy="213" r="6" fill="none" stroke="#ffd1dd" stroke-width="2"/>
-        </g>
-      </svg>
-    </template>
-    <p class="footer">Model snapshots at an alveolar pressure of 5 cm H₂O. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8360707/">Physiology reference</a></p>
-  </section>
-</main>
-
-<script>
-"use strict";
-
-const presets = {
-  equal: {
-    pressure: 0, pose: 0, title: "Equal pressure", flow: "No net airflow",
-    motion: "Lungs at the reference position",
-    detail: "The alveoli and the airway opening are both at atmospheric pressure. With no pressure gradient, there is no net airflow. Particle motion is local and balanced."
-  },
-  negative: {
-    pressure: -1, pose: 1, title: "Negative alveolar pressure", flow: "Airflow into the lungs",
-    motion: "Lungs expand · diaphragm descends",
-    detail: "During inspiration, the diaphragm contracts and descends. The lungs expand, lowering alveolar pressure below the pressure at the airway opening. Air moves from the opening into the alveoli."
-  },
-  positive: {
-    pressure: 1, pose: -1, title: "Positive alveolar pressure", flow: "Airflow out of the lungs",
-    motion: "Lungs recoil · diaphragm rises",
-    detail: "During quiet expiration, the diaphragm relaxes and rises as the lungs recoil. Alveolar pressure rises above the pressure at the airway opening, and air moves out."
-  }
-};
-
-const byId = id => document.getElementById(id);
-const lesson = byId("lesson");
-const playButton = byId("play-toggle");
-const slowButton = byId("slow-toggle");
-const fullscreenButton = byId("fullscreen");
-const presetButtons = [...document.querySelectorAll("[data-mode]")];
-const streams = ["stream-left", "stream-right"].map(id => {
-  const path = byId(id);
-  return { path, length: path.getTotalLength() };
-});
-const particles = Array.from({ length: 20 }, (_, index) => {
-  const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-  circle.setAttribute("r", index % 4 === 0 ? "2.8" : "2.05");
-  byId("particles").append(circle);
-  return circle;
-});
-
-const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-let preset = presets.equal;
-let playing = !motionPreference.matches;
-let slow = false;
-let time = 0;
-let pose = 0;
-let frameId = null;
-let previousFrame = null;
-
-function paint() {
-  const pressureGradient = -preset.pressure; // P(opening) − P(alveoli), with the opening held at zero.
-  particles.forEach((circle, index) => {
-    const stream = streams[index % streams.length];
-    let progress;
-    if (pressureGradient === 0) {
-      const anchor = .15 + .76 * (Math.floor(index / 2) + .5) / (particles.length / 2);
-      progress = anchor + .009 * Math.sin(time * 2.8 + index * .65);
-    } else {
-      const offset = Math.floor(index / 2) / (particles.length / 2) + (index % 2) * .045;
-      const phase = offset + time * .49 * pressureGradient;
-      progress = phase - Math.floor(phase);
+    function lobe(time, onset, peak, end, voltage) {
+      if (time <= onset || time >= end) return 0;
+      const phase = time < peak
+        ? (time - onset) / (peak - onset)
+        : (end - time) / (end - peak);
+      return voltage * (1 - Math.cos(Math.PI * phase)) / 2;
     }
-    const point = stream.path.getPointAtLength(progress * stream.length);
-    circle.setAttribute("cx", point.x);
-    circle.setAttribute("cy", point.y + (index % 2 === 0 ? -1.3 : 1.3));
-    circle.setAttribute("fill", pressureGradient < 0 ? "#ffd5a0" : "#a5ffed");
-    circle.setAttribute("opacity", pressureGradient === 0 ? ".58" : Math.min(1, progress * 14, (1 - progress) * 14));
-  });
 
-  const scaleX = 1 + .062 * pose;
-  const scaleY = 1 + .09 * pose;
-  byId("left-lung").setAttribute("transform", `translate(227 140) scale(${scaleX} ${scaleY}) translate(-227 -140)`);
-  byId("right-lung").setAttribute("transform", `translate(253 140) scale(${scaleX} ${scaleY}) translate(-253 -140)`);
-  byId("diaphragm").setAttribute("d", `M151 274 Q195 ${242 + 19 * pose} 239 ${268 + 5 * pose} Q280 ${244 + 19 * pose} 326 274`);
-}
-
-function animate(timestamp) {
-  const elapsed = previousFrame === null ? 0 : Math.min(.05, (timestamp - previousFrame) / 1000);
-  previousFrame = timestamp;
-  const step = elapsed * (slow ? .25 : 1);
-  time += step;
-  pose += (preset.pose - pose) * (1 - Math.exp(-4.2 * step));
-  paint();
-  frameId = requestAnimationFrame(animate);
-}
-
-function updatePlayback() {
-  playButton.textContent = playing ? "Pause" : "Play";
-  slowButton.setAttribute("aria-pressed", String(slow));
-  const animating = playing && !byId("lesson-one").hidden && byId("gradient-exercise").open;
-  if (animating && frameId === null) {
-    frameId = requestAnimationFrame(animate);
-  } else if (!animating && frameId !== null) {
-    cancelAnimationFrame(frameId);
-    frameId = null;
-    previousFrame = null;
-  }
-}
-
-function selectPreset(mode) {
-  preset = presets[mode];
-  for (const button of presetButtons) {
-    button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
-  }
-  byId("flow-label").textContent = preset.flow;
-  byId("motion-label").textContent = preset.motion;
-  byId("state-title").textContent = preset.title;
-  byId("state-detail").textContent = preset.detail;
-  const value = new Intl.NumberFormat("en", { signDisplay: "exceptZero" }).format(preset.pressure).replace("-", "−");
-  byId("readout").textContent = `Airway opening 0 · Alveoli ${value} cm H₂O`;
-  if (!playing && motionPreference.matches) pose = preset.pose;
-  paint();
-}
-
-presetButtons.forEach(button => {
-  button.addEventListener("click", () => selectPreset(button.dataset.mode));
-});
-playButton.addEventListener("click", () => {
-  playing = !playing;
-  updatePlayback();
-});
-slowButton.addEventListener("click", () => {
-  slow = !slow;
-  updatePlayback();
-});
-byId("reset").addEventListener("click", () => {
-  time = 0;
-  pose = 0;
-  previousFrame = null;
-  slow = false;
-  playing = !motionPreference.matches;
-  selectPreset("equal");
-  updatePlayback();
-});
-motionPreference.addEventListener("change", event => {
-  if (event.matches) {
-    playing = false;
-    pose = preset.pose;
-    paint();
-    updatePlayback();
-  }
-});
-
-function updateFullscreen() {
-  const active = document.fullscreenElement === lesson || lesson.classList.contains("presentation");
-  fullscreenButton.querySelector("span").textContent = active ? "Exit fullscreen" : "Fullscreen";
-}
-fullscreenButton.addEventListener("click", async () => {
-  if (document.fullscreenElement === lesson) {
-    await document.exitFullscreen();
-  } else if (lesson.classList.contains("presentation")) {
-    lesson.classList.remove("presentation");
-  } else {
-    try {
-      await lesson.requestFullscreen();
-    } catch {
-      lesson.classList.add("presentation");
+    function leadII(time) {
+      const phase = ((time % beatInterval) + beatInterval) % beatInterval;
+      // P onset is 160 ms before QRS onset. Q, R and S together span 90 ms.
+      return lobe(phase, 0, .052, .100, .16)
+        + lobe(phase, .160, .173, .181, -.12)
+        + lobe(phase, .181, .197, .219, 1.05)
+        + lobe(phase, .219, .230, .250, -.23)
+        + lobe(phase, .315, .426, .510, .31);
     }
-  }
-  updateFullscreen();
-});
-document.addEventListener("fullscreenchange", updateFullscreen);
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && lesson.classList.contains("presentation")) {
-    lesson.classList.remove("presentation");
-    updateFullscreen();
-  }
-});
 
-byId("gradient-exercise").addEventListener("toggle", updatePlayback);
-selectPreset("equal");
-updatePlayback();
-</script>
-<script>
-"use strict";
+    function renderMonitor() {
+      if (!ecg || !ecgWidth) return;
+      const speed = ecgWidth < 400 ? 64 : 92;
+      const baseline = ecgHeight * .63;
+      const gain = ecgHeight * .47;
+      const startTime = elapsed - ecgWidth / speed;
+      ecg.clearRect(0, 0, ecgWidth, ecgHeight);
 
-const lessonOne = byId("lesson-one");
-const lessonTwo = byId("lesson-two");
-const peepButtons = [...document.querySelectorAll("[data-peep]")];
-const peepPlay = byId("peep-play");
-const peepSlow = byId("peep-slow");
-const peepReplay = byId("peep-replay");
-const duration = 8;
-const resistance = 20; // cm H₂O per L/s
-const compliance = .05; // L per cm H₂O
-const functionalResidualCapacity = 2.5; // L, illustrative baseline
-const fullVolumeScale = functionalResidualCapacity + Math.max(...peepButtons.map(button => Number(button.dataset.peep))) * compliance;
-byId("lung-volume-frc-fill").style.width = `${100 * functionalResidualCapacity / fullVolumeScale}%`;
-byId("lung-volume-frc").textContent = `${functionalResidualCapacity.toFixed(2)} L`;
-const timeConstant = resistance * compliance;
-const peepMotion = {
-  step: { previous: 0, target: 0, startAlveolar: 0 },
-  elapsed: duration,
-  playing: !motionPreference.matches,
-  slow: false,
-  lastFrame: null,
-  frame: null,
-  hasStep: false,
-  particleShift: 0
-};
+      ecg.lineWidth = 1;
+      for (const [timeStep, voltageStep, color] of [[.04, .1, '#10251d'], [.2, .5, '#224637']]) {
+        ecg.beginPath();
+        for (let x = 0; x < ecgWidth; x += timeStep * speed) {
+          ecg.moveTo(x, 0);
+          ecg.lineTo(x, ecgHeight);
+        }
+        for (let y = baseline % (voltageStep * gain); y < ecgHeight; y += voltageStep * gain) {
+          ecg.moveTo(0, y);
+          ecg.lineTo(ecgWidth, y);
+        }
+        ecg.strokeStyle = color;
+        ecg.stroke();
+      }
 
-function cloneAnatomy(prefix) {
-  const diagram = byId("gradient-exercise").querySelector(".anatomy svg").cloneNode(true);
-  const originalIds = [...diagram.querySelectorAll("[id]")];
-  const clonedIds = new Map(originalIds.map(element => [element.id, prefix + "-" + element.id]));
-  for (const element of originalIds) element.id = clonedIds.get(element.id);
-  for (const element of diagram.querySelectorAll("[fill]")) {
-    const match = /^url\(#(.+)\)$/.exec(element.getAttribute("fill"));
-    if (match && clonedIds.has(match[1])) element.setAttribute("fill", `url(#${clonedIds.get(match[1])})`);
-  }
-  diagram.setAttribute("aria-labelledby", `${prefix}-body-title ${prefix}-body-desc`);
-  return diagram;
-}
+      ecg.beginPath();
+      ecg.moveTo(0, baseline - leadII(startTime) * gain);
+      for (let x = .2; x < ecgWidth; x += .2) {
+        ecg.lineTo(x, baseline - leadII(startTime + x / speed) * gain);
+      }
+      ecg.strokeStyle = '#75ff9e';
+      ecg.lineWidth = 1.7;
+      ecg.lineJoin = 'round';
+      ecg.stroke();
+    }
 
-const diagram = cloneAnatomy("peep");
-byId("peep-anatomy-picture").append(diagram);
-byId("peep-body-desc").textContent = "The lungs enlarge as end-expiratory pressure rises. Particles show brief airflow when a pressure difference is present.";
-const peepParticles = [...byId("peep-particles").children];
+    function animateMonitor(timestamp) {
+      if (previousFrame !== null) elapsed += (timestamp - previousFrame) / 1000;
+      previousFrame = timestamp;
+      if (!monitor.closest('[hidden]')) renderMonitor();
+      frame = requestAnimationFrame(animateMonitor);
+    }
 
-function samplePressure(step, seconds) {
-  const gradient = (step.target - step.startAlveolar) * Math.exp(-seconds / timeConstant);
-  return { alveolar: step.target - gradient, gradient, flow: gradient / resistance };
-}
+    function syncMonitor() {
+      monitorControl.textContent = frozen ? 'Start monitor' : 'Pause monitor';
+      const inCase = activeRoute === 'case-01' || activeRoute === 'toxidromes' || activeRoute?.startsWith('question-');
+      const running = inCase && !frozen && !document.hidden && ecg;
+      if (running && frame === null) frame = requestAnimationFrame(animateMonitor);
+      if (!running && frame !== null) {
+        cancelAnimationFrame(frame);
+        frame = null;
+        previousFrame = null;
+      }
+    }
 
-const chartX = seconds => 48 + seconds * 47.5;
-const pressureY = pressure => 123 - pressure * 8.4;
-const flowY = flow => 214 - flow * 74;
-
-function drawPeepPlot(step, elapsed) {
-  const lastX = chartX(elapsed);
-  const firstY = pressureY(step.previous);
-  const targetY = pressureY(step.target);
-  const alveolar = [];
-  const flow = [];
-  const points = Math.max(1, Math.ceil(elapsed * 14));
-  for (let index = 0; index <= points; index++) {
-    const t = elapsed * index / points;
-    const values = samplePressure(step, t);
-    const command = index === 0 ? "M" : "L";
-    const x = chartX(t).toFixed(2);
-    alveolar.push(`${command}${x} ${pressureY(values.alveolar).toFixed(2)}`);
-    flow.push(`${command}${x} ${flowY(values.flow).toFixed(2)}`);
-  }
-  byId("peep-airway-path").setAttribute("d", `M48 ${firstY}V${targetY}H${lastX}`);
-  byId("peep-alveolar-path").setAttribute("d", alveolar.join(""));
-  byId("peep-flow-path").setAttribute("d", flow.join(""));
-  byId("peep-cursor").setAttribute("d", elapsed < duration ? `M${lastX} 23V127M${lastX} 168V260` : "");
-}
-
-function drawPeepAnatomy({ alveolar, flow }) {
-  const fraction = alveolar / 10;
-  const scaleX = 1 + .09 * fraction;
-  const scaleY = 1 + .11 * fraction;
-  byId("peep-left-lung").setAttribute("transform", `translate(227 140) scale(${scaleX} ${scaleY}) translate(-227 -140)`);
-  byId("peep-right-lung").setAttribute("transform", `translate(253 140) scale(${scaleX} ${scaleY}) translate(-253 -140)`);
-  byId("peep-diaphragm").setAttribute("d", `M151 274 Q195 ${242 + 20 * fraction} 239 ${268 + 10 * fraction} Q280 ${244 + 20 * fraction} 326 274`);
-  peepParticles.forEach((circle, index) => {
-    const stream = streams[index % streams.length];
-    const phase = .1 + Math.floor(index / 2) / (peepParticles.length / 2) + (index % 2) * .045 + peepMotion.particleShift;
-    const progress = phase - Math.floor(phase);
-    const point = stream.path.getPointAtLength(progress * stream.length);
-    circle.setAttribute("cx", point.x);
-    circle.setAttribute("cy", point.y + (index % 2 === 0 ? -1.3 : 1.3));
-    circle.setAttribute("fill", flow < -.005 ? "#ffd5a0" : "#a5ffed");
-    circle.setAttribute("opacity", Math.min(.85, progress * 12, (1 - progress) * 12));
-  });
-}
-
-function showPeepValues() {
-  const { step, elapsed } = peepMotion;
-  const values = samplePressure(step, elapsed);
-  const { alveolar, gradient, flow } = values;
-  byId("peep-airway").textContent = step.target.toFixed(1);
-  byId("peep-alveolar").textContent = alveolar.toFixed(1);
-  byId("peep-gradient").textContent = (Math.abs(gradient) < .05 ? 0 : gradient).toFixed(1);
-  byId("peep-flow").textContent = (Math.abs(flow) < .005 ? 0 : flow).toFixed(2);
-  const extraVolume = alveolar * compliance;
-  byId("lung-volume-label").textContent = elapsed >= duration ? "End-expiratory volume" : "Current lung volume";
-  byId("lung-volume-current").textContent = `${(functionalResidualCapacity + extraVolume).toFixed(2)} L`;
-  byId("lung-volume-extra").textContent = `+${Math.round(extraVolume * 1000)} mL`;
-  byId("lung-volume-extra-fill").style.width = `${100 * extraVolume / fullVolumeScale}%`;
-  byId("peep-flow-label").textContent = flow > .005 ? "Airflow into the lungs" : flow < -.005 ? "Airflow out of the lungs" : "No net airflow";
-  byId("peep-time").textContent = elapsed >= duration ? "At equilibrium" : `${elapsed.toFixed(1)} s after PEEP change`;
-  drawPeepPlot(step, elapsed);
-  drawPeepAnatomy(values);
-}
-
-function advancePeep(timestamp) {
-  const elapsed = peepMotion.lastFrame === null ? 0 : Math.min(.05, (timestamp - peepMotion.lastFrame) / 1000);
-  peepMotion.lastFrame = timestamp;
-  const stepTime = elapsed * (peepMotion.slow ? .25 : 1);
-  const { flow } = samplePressure(peepMotion.step, peepMotion.elapsed);
-  peepMotion.particleShift += flow * 7 * stepTime;
-  peepMotion.elapsed = Math.min(duration, peepMotion.elapsed + stepTime);
-  showPeepValues();
-  peepMotion.frame = null;
-  syncPeepPlayback();
-}
-
-function syncPeepPlayback() {
-  const advancing = peepMotion.playing && !lessonTwo.hidden && peepMotion.elapsed < duration;
-  peepPlay.textContent = advancing ? "Pause" : "Play";
-  peepPlay.disabled = !peepMotion.hasStep;
-  peepReplay.disabled = !peepMotion.hasStep;
-  peepSlow.setAttribute("aria-pressed", String(peepMotion.slow));
-  if (advancing && peepMotion.frame === null) {
-    peepMotion.frame = requestAnimationFrame(advancePeep);
-  } else if (!advancing) {
-    if (peepMotion.frame !== null) cancelAnimationFrame(peepMotion.frame);
-    peepMotion.frame = null;
-    peepMotion.lastFrame = null;
-  }
-}
-
-function updatePeepScene() {
-  for (const button of peepButtons) {
-    button.setAttribute("aria-pressed", String(Number(button.dataset.peep) === peepMotion.step.target));
-  }
-  const { target } = peepMotion.step;
-  const extra = target * compliance;
-  const total = `${(functionalResidualCapacity + extra).toFixed(2)} L`;
-  const extraMl = `${Math.round(extra * 1000)} mL`;
-  const significance = {
-    0: `At zero PEEP, the lungs still contain ${total} after a relaxed exhalation. This is the model’s FRC and the reference for any extra volume.`,
-    5: `At equilibrium, the lungs hold ${extraMl} above FRC (${total} total). Airflow has stopped, and PEEP maintains the higher resting volume.`,
-    10: `At equilibrium, the lungs hold ${extraMl} above FRC (${total} total). That’s twice the added volume at PEEP 5 because compliance is fixed in this model.`
-  };
-  const heading = byId("peep-significance-title");
-  const title = `Why PEEP ${target} matters`;
-  if (heading.textContent !== title) {
-    heading.textContent = title;
-    byId("peep-significance-detail").textContent = significance[target];
-  }
-  showPeepValues();
-  syncPeepPlayback();
-}
-
-for (const button of peepButtons) {
-  button.addEventListener("click", () => {
-    const target = Number(button.dataset.peep);
-    if (target === peepMotion.step.target) return;
-    peepMotion.step = {
-      previous: peepMotion.step.target,
-      target,
-      startAlveolar: samplePressure(peepMotion.step, peepMotion.elapsed).alveolar
-    };
-    peepMotion.hasStep = true;
-    peepMotion.elapsed = motionPreference.matches && !peepMotion.playing ? duration : 0;
-    peepMotion.lastFrame = null;
-    updatePeepScene();
-  });
-}
-peepPlay.addEventListener("click", () => {
-  if (peepMotion.elapsed >= duration) {
-    peepMotion.elapsed = 0;
-    peepMotion.particleShift = 0;
-    peepMotion.playing = true;
-  } else {
-    peepMotion.playing = !peepMotion.playing;
-  }
-  updatePeepScene();
-});
-peepReplay.addEventListener("click", () => {
-  peepMotion.elapsed = 0;
-  peepMotion.lastFrame = null;
-  peepMotion.particleShift = 0;
-  peepMotion.playing = true;
-  updatePeepScene();
-});
-peepSlow.addEventListener("click", () => {
-  peepMotion.slow = !peepMotion.slow;
-  syncPeepPlayback();
-});
-byId("peep-reset").addEventListener("click", () => {
-  Object.assign(peepMotion, {
-    step: { previous: 0, target: 0, startAlveolar: 0 },
-    elapsed: duration, lastFrame: null, playing: !motionPreference.matches,
-    slow: false, hasStep: false, particleShift: 0
-  });
-  updatePeepScene();
-});
-motionPreference.addEventListener("change", event => {
-  if (!event.matches) return;
-  peepMotion.playing = false;
-  peepMotion.elapsed = duration;
-  updatePeepScene();
-});
-
-const lessonThree = byId("lesson-three");
-const resistanceButtons = [...document.querySelectorAll("[data-airway-resistance]")];
-const questionTitle = byId("resistance-question-title");
-const questionProgress = byId("resistance-question-progress");
-const questionBack = byId("resistance-back");
-const questionNext = byId("resistance-next");
-const questionReveal = byId("resistance-reveal");
-const answerPanel = byId("resistance-answer");
-const snapshotAlveolarPressure = 5;
-const maxSnapshotPressure = 25;
-const illustrativeFlow = .25; // L/s, held constant in the moving-air snapshots.
-let airwayResistance = 20;
-let activeQuestion = 0;
-
-const resistanceAnatomy = cloneAnatomy("resistance");
-for (const id of ["resistance-body-leaders", "resistance-body-labels", "resistance-particles"]) {
-  resistanceAnatomy.querySelector(`#${id}`).remove();
-}
-resistanceAnatomy.querySelector("#resistance-body-desc").textContent =
-  "A transparent body shows the airway opening at the mouth, the trachea, and the lungs. Markers identify the airway opening and a point inside an alveolus.";
-resistanceAnatomy.append(byId("resistance-anatomy-overlay").content.querySelector("g").cloneNode(true));
-byId("resistance-anatomy-picture").append(resistanceAnatomy);
-
-const resistanceQuestions = [
-  { title: "Where does the ventilator measure pressure?", resistance: 20, focus: "opening", answer: "A sensor connected to the breathing circuit senses pressure at the airway opening. The marker by the mouth shows that location." },
-  { title: "Where is alveolar pressure?", resistance: 20, focus: "alveoli", answer: "Inside the tiny air sacs in the lungs. At PEEP 5 in this example, both pressures are 5 and the air is still." },
-  { title: "What is resistive pressure?", moving: true, resistance: 20, focus: "gap", answer: "It’s the green gap between the two pressure readings. This extra pressure is needed while air moves through the airway." },
-  { title: "Why does a narrower airway need more pressure?", moving: true, resistance: 40, focus: "gap", answer: "A narrower airway offers more resistance. It takes a bigger pressure gap to move the same amount of air per second." },
-  { title: "When does the pressure gap disappear?", resistance: 40, focus: "gap", answer: "When air stops moving, the resistive gap goes to zero even if the airway is narrow. Both pressures are still 5 in this model." },
-  { title: "Can airway pressure rise while alveolar pressure stays the same?", moving: true, resistance: 40, focus: "opening", answer: "Yes. In this example, higher resistance raises the reading at the opening while the pressure inside the alveoli stays at 5." }
-];
-
-function showResistance() {
-  const airMoving = resistanceQuestions[activeQuestion].moving;
-  const gap = airMoving ? illustrativeFlow * airwayResistance : 0;
-  const openingPressure = snapshotAlveolarPressure + gap;
-  const opening = `${openingPressure} cm H₂O`;
-  byId("resistance-opening").textContent = opening;
-  byId("resistance-diagram-opening").textContent = opening;
-  const pinch = { 10: 0, 20: 2, 40: 4 }[airwayResistance]; // Illustrative airway narrowing.
-  byId("resistance-constriction").setAttribute("d", pinch ? `M234 110Q${234 + pinch * 2} 124 234 139ZM246 110Q${246 - pinch * 2} 124 246 139Z` : "");
-  byId("resistance-air-state").textContent = airMoving ? "Air moving into the lungs" : "Air is still";
-  byId("resistance-gap-fill").style.width = `${100 * gap / maxSnapshotPressure}%`;
-  byId("resistance-factors").textContent = `${openingPressure} − ${snapshotAlveolarPressure}`;
-  byId("resistance-product").textContent = gap;
-  for (const button of resistanceButtons) {
-    button.setAttribute("aria-pressed", String(Number(button.dataset.airwayResistance) === airwayResistance));
-  }
-}
-
-function setResistanceAnswer(reveal) {
-  answerPanel.textContent = reveal ? resistanceQuestions[activeQuestion].answer : "";
-  answerPanel.hidden = !reveal;
-  questionReveal.setAttribute("aria-expanded", String(reveal));
-  questionReveal.textContent = reveal ? "Hide answer" : "Show answer";
-}
-
-function showResistanceQuestion(index, focus = false) {
-  activeQuestion = index;
-  const question = resistanceQuestions[index];
-  questionTitle.textContent = question.title;
-  questionProgress.textContent = `Question ${index + 1} of ${resistanceQuestions.length}`;
-  questionBack.disabled = index === 0;
-  questionNext.textContent = index === resistanceQuestions.length - 1 ? "Start again" : "Next";
-  setResistanceAnswer(false);
-  lessonThree.dataset.questionFocus = question.focus ?? "";
-  airwayResistance = question.resistance;
-  showResistance();
-  if (focus) questionTitle.focus({ preventScroll: true });
-}
-
-questionBack.addEventListener("click", () => showResistanceQuestion(activeQuestion - 1, true));
-questionNext.addEventListener("click", () => showResistanceQuestion((activeQuestion + 1) % resistanceQuestions.length, true));
-questionReveal.addEventListener("click", () => setResistanceAnswer(answerPanel.hidden));
-for (const button of resistanceButtons) {
-  button.addEventListener("click", () => {
-    airwayResistance = Number(button.dataset.airwayResistance);
-    showResistance();
-  });
-}
-showResistanceQuestion(0);
-
-const scalarPhases = [
-  { start: 0, end: .8, from: 5, to: 5, color: "#68ddc3", title: "Baseline at PEEP", detail: "Before the breath, airway pressure is at PEEP 5 and the lungs are at their resting volume." },
-  { start: .8, end: 1.15, from: 5, to: 15, color: "#70b5ff", title: "Airway pressure rises", detail: "The ventilator raises airway pressure above PEEP. The lungs begin to expand." },
-  { start: 1.15, end: 2.9, from: 15, to: 15, color: "#c6a1ff", title: "Pressure is maintained during inspiration", detail: "Airway pressure stays at 15 in this example. The lungs continue filling as pressure inside them catches up." },
-  { start: 2.9, end: 3.16, from: 15, to: 5, color: "#ffb073", title: "Airway pressure falls", detail: "The ventilator ends inspiration and brings airway pressure back toward PEEP. The lungs begin to empty as the pressure difference reverses." },
-  { start: 3.16, end: 7.5, from: 5, to: 5, color: "#f6d574", title: "Back at baseline during expiration", detail: "The scalar is back at PEEP 5 while the lungs finish emptying. Airway pressure reaches baseline before the lungs return to their resting volume." }
-];
-
-const scalarButtons = [...document.querySelectorAll("[data-scalar-phase]")];
-const scalarPlay = byId("scalar-play");
-const scalarNext = byId("scalar-next");
-const scalarEnd = scalarPhases.at(-1).end;
-const svgNamespace = "http://www.w3.org/2000/svg";
-const scalarX = seconds => 64 + 546 * seconds / scalarEnd;
-const scalarY = pressure => 266 - 232 * pressure / 20;
-let scalarTime = 0;
-let scalarPhaseIndex = -1;
-let scalarFrame = null;
-let scalarPrevious = null;
-let scalarStopTime = scalarEnd;
-let scalarWholeBreathPaused = false;
-let scalarRequestedPhase = null;
-
-const scalarAnatomy = cloneAnatomy("scalar");
-byId("scalar-anatomy").append(scalarAnatomy);
-const scalarParticles = [...byId("scalar-particles").children];
-const scalarPaths = ["scalar-stream-left", "scalar-stream-right"].map(id => {
-  const path = byId(id);
-  return { path, length: path.getTotalLength() };
-});
-
-function scalarPhaseAt(time) {
-  const index = scalarPhases.findIndex(phase => time < phase.end);
-  return index < 0 ? scalarPhases.length - 1 : index;
-}
-
-function scalarAirwayPressure(time) {
-  const phase = scalarPhases[scalarPhaseAt(time)];
-  const progress = (time - phase.start) / (phase.end - phase.start);
-  const eased = phase.from === phase.to ? progress : -Math.expm1(-2.1 * progress) / -Math.expm1(-2.1);
-  return phase.from + eased * (phase.to - phase.from);
-}
-
-// Precompute a passive single-compartment breath so jumping to a phase also
-// restores its lung volume and pressure. The waveform is airway pressure.
-const breathSampleInterval = .005;
-const scalarSamples = [{ alveolar: 5, shift: 0 }];
-for (let index = 1; index <= Math.ceil(scalarEnd / breathSampleInterval); index++) {
-  const previous = scalarSamples[index - 1];
-  const pressure = scalarAirwayPressure((index - .5) * breathSampleInterval);
-  const alveolar = previous.alveolar + (pressure - previous.alveolar) * (1 - Math.exp(-breathSampleInterval / .75));
-  scalarSamples.push({ alveolar, shift: previous.shift + (alveolar - previous.alveolar) * .14 });
-}
-
-function drawScalarGrid() {
-  const ticks = byId("scalar-ticks");
-  const grid = [];
-  const addTick = (label, x, y, anchor) => {
-    const node = document.createElementNS(svgNamespace, "text");
-    node.setAttribute("x", x);
-    node.setAttribute("y", y);
-    node.setAttribute("text-anchor", anchor);
-    node.textContent = label;
-    ticks.append(node);
-  };
-  for (const pressure of [0, 5, 10, 15, 20]) {
-    const y = scalarY(pressure);
-    addTick(pressure, 55, y + 5, "end");
-    if (pressure > 5) grid.push(`M64 ${y}H610`);
-  }
-  for (const seconds of [0, 1, 2, 3, 4, 5, 6, 7]) {
-    const x = scalarX(seconds);
-    addTick(seconds, x, 289, "middle");
-    if (seconds) grid.push(`M${x} 34V266`);
-  }
-  byId("scalar-grid").setAttribute("d", grid.join(""));
-  byId("scalar-zero").setAttribute("d", `M64 ${scalarY(0)}H610`);
-  byId("scalar-peep").setAttribute("d", `M64 ${scalarY(5)}H610`);
-  const waveform = byId("scalar-waveform");
-  scalarPhases.forEach((phase, index) => {
-    const points = Array.from({ length: 33 }, (_, step) => {
-      const time = phase.start + (phase.end - phase.start) * step / 32;
-      return `${scalarX(time).toFixed(2)} ${scalarY(scalarAirwayPressure(time)).toFixed(2)}`;
+    monitorControl.addEventListener('click', () => {
+      frozen = !frozen;
+      syncMonitor();
     });
-    const d = "M" + points.join("L");
-    const link = document.createElementNS(svgNamespace, "a");
-    link.setAttribute("href", scalarButtons[index].getAttribute("href"));
-    link.setAttribute("class", "scalar-segment-target");
-    link.setAttribute("tabindex", "-1");
-    link.setAttribute("aria-hidden", "true");
-    const hitArea = document.createElementNS(svgNamespace, "path");
-    hitArea.setAttribute("d", d);
-    hitArea.setAttribute("stroke", "transparent");
-    hitArea.setAttribute("stroke-width", "23");
-    const segment = document.createElementNS(svgNamespace, "path");
-    segment.setAttribute("d", d);
-    segment.setAttribute("stroke", phase.color);
-    segment.setAttribute("class", "scalar-trace");
-    link.append(hitArea, segment);
-    waveform.append(link);
-    scalarButtons[index].style.setProperty("--phase-color", phase.color);
-  });
-}
+    document.addEventListener('visibilitychange', syncMonitor);
 
-function paintScalarAnatomy(pressure) {
-  const state = scalarSamples[Math.round(scalarTime / breathSampleInterval)];
-  const gradient = pressure - state.alveolar;
-  const moving = Math.abs(gradient) > .11;
-  const fraction = Math.max(0, (state.alveolar - 5) / 10);
-  const scaleX = 1 + .09 * fraction;
-  const scaleY = 1 + .12 * fraction;
-  byId("scalar-left-lung").setAttribute("transform", `translate(227 140) scale(${scaleX} ${scaleY}) translate(-227 -140)`);
-  byId("scalar-right-lung").setAttribute("transform", `translate(253 140) scale(${scaleX} ${scaleY}) translate(-253 -140)`);
-  byId("scalar-diaphragm").setAttribute("d", `M151 274 Q195 ${242 + 19 * fraction} 239 ${268 + 9 * fraction} Q280 ${244 + 19 * fraction} 326 274`);
-  byId("scalar-body-state").textContent = moving ? (gradient > 0 ? "Lungs filling" : "Lungs emptying") : "Lungs at the resting volume";
-  scalarParticles.forEach((circle, index) => {
-    const stream = scalarPaths[index % scalarPaths.length];
-    const phase = state.shift + Math.floor(index / 2) / (scalarParticles.length / 2) + (index % 2) * .045;
-    const progress = phase - Math.floor(phase);
-    const point = stream.path.getPointAtLength(progress * stream.length);
-    circle.setAttribute("cx", point.x);
-    circle.setAttribute("cy", point.y + (index % 2 === 0 ? -1 : 1));
-    circle.setAttribute("fill", gradient < 0 ? "#ffd5a0" : "#a5ffed");
-    circle.setAttribute("opacity", moving ? Math.min(.9, progress * 12, (1 - progress) * 12) : 0);
-  });
-}
+    if (ecg) {
+      new ResizeObserver(([entry]) => {
+        const { width, height } = entry.contentRect;
+        if (!width || !height) return;
+        ecgWidth = width;
+        ecgHeight = height;
+        const scale = window.devicePixelRatio || 1;
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+        ecg.setTransform(scale, 0, 0, scale, 0, 0);
+        renderMonitor();
+      }).observe(canvas);
+    }
 
-function showScalar() {
-  const phaseIndex = scalarRequestedPhase ?? scalarPhaseAt(scalarTime);
-  const phase = scalarPhases[phaseIndex];
-  const pressure = scalarAirwayPressure(scalarTime);
-  const x = scalarX(scalarTime);
-  byId("scalar-pressure").value = `${pressure.toFixed(1)} cm H₂O`;
-  byId("scalar-cursor").setAttribute("d", `M${x} 34V266`);
-  byId("scalar-dot").setAttribute("cx", x);
-  byId("scalar-dot").setAttribute("cy", scalarY(pressure));
-  byId("scalar-dot").setAttribute("fill", phase.color);
-  paintScalarAnatomy(pressure);
+    const toxidromes = [
+      {
+        style: 'cholinergic', name: 'Cholinergic', sweat: true,
+        signs: ['Miosis', 'Sweating', 'Salivation / bronchorrhoea', 'Fasciculations', 'Possible bradycardia'],
+        examples: ['Organophosphates (OP)', 'Carbamates', 'Physostigmine']
+      },
+      {
+        style: 'anticholinergic', name: 'Anticholinergic',
+        signs: ['Mydriasis', 'Hot, dry, flushed skin', 'Delirium', 'Tachycardia', 'Urinary retention'],
+        examples: ['Atropine', 'Datura', 'Diphenhydramine', 'Tricyclic antidepressants (TCAs)']
+      },
+      {
+        style: 'sympathomimetic', name: 'Sympathomimetic', sweat: true,
+        signs: ['Mydriasis', 'Sweating', 'Agitation / tremor', 'Tachycardia', 'Hypertension'],
+        examples: ['Cocaine', 'Amphetamine', 'Methamphetamine', 'Ephedrine']
+      },
+      {
+        style: 'opioid', name: 'Opioid',
+        signs: ['Miosis', 'Depressed consciousness', 'Slow, shallow breathing', 'Reduced bowel activity'],
+        examples: ['Morphine', 'Heroin', 'Fentanyl', 'Methadone']
+      },
+      {
+        style: 'sedative', name: 'Sedative-hypnotic',
+        signs: ['Variable pupils', 'Depressed consciousness', 'Ataxia', 'Reduced tone', 'Possible respiratory depression'],
+        examples: ['Diazepam', 'Alprazolam', 'Phenobarbital', 'Zolpidem']
+      }
+    ];
 
-  if (phaseIndex === scalarPhaseIndex) return;
-  scalarPhaseIndex = phaseIndex;
-  scalarButtons.forEach((button, index) => {
-    if (index === phaseIndex) button.setAttribute("aria-current", "step");
-    else button.removeAttribute("aria-current");
-  });
-  const band = byId("scalar-band");
-  band.setAttribute("x", scalarX(phase.start));
-  band.setAttribute("width", scalarX(phase.end) - scalarX(phase.start));
-  band.setAttribute("fill", phase.color);
-  byId("scalar-phase-progress").textContent = `Phase ${phaseIndex + 1} of ${scalarPhases.length}`;
-  byId("scalar-phase-title").textContent = phase.title;
-  byId("scalar-phase-detail").textContent = phase.detail;
-  lessonOne.style.setProperty("--current-phase", phase.color);
-  scalarNext.textContent = phaseIndex === scalarPhases.length - 1 ? "First phase" : "Next phase";
-}
+    const lineup = screens.get('toxidromes');
+    const lineupIntro = document.querySelector('#lineup-intro');
+    const lineupMotion = document.querySelector('#lineup-motion');
+    const characterLineup = document.querySelector('#character-lineup');
+    const spotlight = document.querySelector('#spotlight');
+    const featuredCharacter = document.querySelector('#featured-character');
+    const examplesTitle = document.querySelector('#examples-title');
+    const poisoningExamples = document.querySelector('#poisoning-examples');
+    const characterCount = document.querySelector('#character-count');
+    const nextCharacter = document.querySelector('#next-character');
+    const characterAnimations = new Map();
+    let motionPaused = reducedMotion.matches;
+    let firstCharacter = 0;
+    let viewedCharacters = 0;
 
-function stopScalar() {
-  if (scalarFrame !== null) cancelAnimationFrame(scalarFrame);
-  scalarFrame = null;
-  scalarPrevious = null;
-  scalarPlay.textContent = scalarWholeBreathPaused ? "Resume breath" : "Play full breath";
-}
+    const cards = toxidromes.map(({ style, name, signs, sweat }, index) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'character';
+      card.setAttribute('aria-labelledby', `character-name-${index}`);
+      card.setAttribute('aria-describedby', `character-signs-${index}`);
+      const droplets = sweat ? `
+        <span class="drop" style="--drop-left: 12%; --drop-top: 44%; --delay: -.25s"></span>
+        <span class="drop" style="--drop-left: 80%; --drop-top: 24%; --delay: -.85s"></span>
+        <span class="drop" style="--drop-left: 70%; --drop-top: 53%; --delay: -1.35s"></span>` : '';
+      card.innerHTML = `
+        <span class="portrait ${style}" aria-hidden="true">
+          <span class="person">
+            <span class="arm left"></span><span class="arm right"></span>
+            <span class="torso"></span><span class="neck"></span>
+            <span class="head">
+              <span class="ears"></span><span class="face"></span><span class="hair"></span>
+              <span class="brow left"></span><span class="brow right"></span>
+              <span class="eye left"></span><span class="eye right"></span>
+              <span class="nose"></span><span class="mouth"></span>
+              ${droplets}
+            </span>
+          </span>
+        </span>
+        <span class="character-description">
+          <span class="character-name" id="character-name-${index}">${name}</span>
+          <span class="character-signs" id="character-signs-${index}">${signs.map(sign => `<span>${sign}</span>`).join('')}</span>
+        </span>`;
+      card.addEventListener('click', () => {
+        if (viewedCharacters > 0) return;
+        firstCharacter = index;
+        showNextCharacter();
+      });
+      return card;
+    });
 
-function advanceScalar(timestamp) {
-  const elapsed = scalarPrevious === null ? 0 : Math.min(.05, (timestamp - scalarPrevious) / 1000);
-  scalarPrevious = timestamp;
-  scalarTime = Math.min(scalarStopTime, scalarTime + elapsed);
-  showScalar();
-  if (scalarTime < scalarStopTime) scalarFrame = requestAnimationFrame(advanceScalar);
-  else stopScalar();
-}
+    function syncLineupMotion() {
+      lineup.classList.toggle('paused', motionPaused);
+      lineupMotion.textContent = motionPaused ? 'Start animation' : 'Pause animation';
+    }
 
-function playScalarUntil(limit) {
-  scalarStopTime = limit;
-  scalarPlay.textContent = "Pause";
-  scalarFrame = requestAnimationFrame(advanceScalar);
-}
+    lineupMotion.addEventListener('click', () => {
+      motionPaused = !motionPaused;
+      syncLineupMotion();
+    });
 
-function chooseScalarPhase(index) {
-  scalarWholeBreathPaused = false;
-  stopScalar();
-  const phase = scalarPhases[index];
-  scalarRequestedPhase = index;
-  scalarTime = motionPreference.matches ? (phase.start + phase.end) / 2 : phase.start;
-  showScalar();
-  if (!motionPreference.matches) playScalarUntil(phase.end);
-}
+    function resetLineup() {
+      firstCharacter = 0;
+      viewedCharacters = 0;
+      for (const animation of characterAnimations.values()) animation.cancel();
+      characterAnimations.clear();
+      characterLineup.replaceChildren(...cards);
+      cards.forEach(card => {
+        card.inert = false;
+        card.removeAttribute('tabindex');
+        card.removeAttribute('aria-disabled');
+      });
+      lineup.classList.remove('is-focused');
+      spotlight.hidden = true;
+      lineupIntro.hidden = false;
+      characterCount.textContent = '';
+      syncLineupMotion();
+    }
 
-scalarNext.addEventListener("click", () => chooseScalarPhase((scalarPhaseIndex + 1) % scalarPhases.length));
-scalarPlay.addEventListener("click", () => {
-  if (scalarFrame !== null) {
-    scalarWholeBreathPaused = scalarRequestedPhase === null;
-    stopScalar();
-    return;
-  }
-  if (!scalarWholeBreathPaused) scalarTime = 0;
-  scalarWholeBreathPaused = false;
-  scalarRequestedPhase = null;
-  showScalar();
-  playScalarUntil(scalarEnd);
-});
-byId("scalar-restart").addEventListener("click", () => {
-  scalarWholeBreathPaused = false;
-  stopScalar();
-  scalarRequestedPhase = null;
-  scalarTime = 0;
-  showScalar();
-});
-motionPreference.addEventListener("change", event => { if (event.matches) stopScalar(); });
+    function showNextCharacter() {
+      if (viewedCharacters === cards.length) {
+        navigate('#question-6');
+        return;
+      }
 
-drawScalarGrid();
-showScalar();
+      const index = (firstCharacter + viewedCharacters) % cards.length;
+      const positions = cards.map(card => card.getBoundingClientRect());
+      for (const animation of characterAnimations.values()) animation.cancel();
+      characterAnimations.clear();
 
-const scalarTopics = {
-  baseline: {
-    phase: 0, title: "Baseline pressure (PEEP)", related: ["#lesson-2", "Explore PEEP"],
-    questions: [
-      ["What does the baseline show?", "It shows the airway pressure between breaths. In this example, the ventilator maintains it at 5 cm H₂O. That end-expiratory pressure is PEEP."],
-      ["Why is the baseline at 5 instead of zero?", "Zero on the graph means room pressure. PEEP 5 means the airway opening is held 5 cm H₂O above room pressure."],
-      ["Can airflow be zero at PEEP 5?", "Yes. In this model, the airway opening and alveoli both settle at 5. With equal pressures, there is no pressure difference to move air."],
-      ["How does PEEP affect the air left in the lungs?", "At zero PEEP, the air left after a relaxed exhalation is the model’s functional residual capacity. With PEEP 5, the lungs settle at a higher end-expiratory lung volume. Lesson 2 shows the difference."]
-    ]
-  },
-  rise: {
-    phase: 1, title: "Pressure rise", related: ["#lesson-3", "Explore airway resistance"],
-    questions: [
-      ["What starts the rise?", "The ventilator raises airway opening pressure above PEEP to start inspiration."],
-      ["Where is that rising pressure measured?", "It is measured at or estimated for the airway opening. Pressure inside the alveoli rises as the lungs fill."],
-      ["Where does airway resistance come in?", "While air moves in, a pressure gap is needed to move it through the tube and airways. Lesson 3 shows why the same airflow needs a larger gap through a narrower airway."]
-    ]
-  },
-  inspiration: {
-    phase: 2, title: "Pressure maintained during inspiration",
-    questions: [
-      ["Why does this segment look flat?", "This is a pressure-controlled breath. The ventilator maintains the chosen airway pressure, 15 cm H₂O in this example, for the rest of inspiration."],
-      ["Can the lungs still fill along a flat line?", "Yes. Airway pressure can stay steady while the lungs are still filling and the pressure inside the alveoli is rising."],
-      ["What ends this segment?", "When the model’s inspiratory time ends, the ventilator cycles to expiration and airway pressure falls toward PEEP."]
-    ]
-  },
-  fall: {
-    phase: 3, title: "Pressure falls",
-    questions: [
-      ["Why does airway pressure fall?", "The ventilator ends inspiration and returns the airway opening toward the set PEEP."],
-      ["What happens inside the lungs as pressure falls?", "Alveolar pressure can remain higher than the falling airway opening pressure. That difference lets air move out."],
-      ["What pressure is the ventilator returning to?", "The opening pressure returns to PEEP 5 in this example."]
-    ]
-  },
-  expiration: {
-    phase: 4, title: "Back at baseline", related: ["#lesson-2", "Explore PEEP"],
-    questions: [
-      ["Does the baseline mean expiration is already finished?", "The airway opening can be back at PEEP while the lungs are still emptying. The line shows airway opening pressure."],
-      ["When does air stop leaving the lungs?", "In this model, air stops leaving as alveolar pressure equalizes with the airway opening at PEEP 5."],
-      ["Why do the lungs still contain air at the end?", "The lungs return to their end-expiratory volume. In the model, PEEP holds some extra volume above the zero-PEEP baseline."]
-    ]
-  },
-  peak: {
-    phase: 2, title: "Peak inspiratory pressure (PIP)", related: ["#lesson-3", "Explore airway resistance"],
-    questions: [
-      ["Which point is the peak?", "Peak inspiratory pressure is the highest airway opening pressure reached during inspiration. Here the peak is 15 cm H₂O."],
-      ["Why is 15 reached for more than a moment?", "The ventilator holds that airway pressure during this pressure-controlled example, so the top of the trace is flat."],
-      ["Can the peak reading tell us the alveolar pressure?", "The peak describes pressure at the airway opening. While air is moving, there can be a pressure gap between the opening and the alveoli."]
-    ]
-  },
-  axis: {
-    phase: 0, title: "Pressure axis",
-    questions: [
-      ["What does the vertical axis measure?", "It measures pressure at the airway opening in centimeters of water, written cm H₂O."],
-      ["How do I read a point on the curve?", "Read its height on this axis. The baseline in the example is at 5, and the highest part is at 15."]
-    ]
-  },
-  time: {
-    phase: 0, title: "Time axis",
-    questions: [
-      ["What does the horizontal axis measure?", "Time in seconds. Read left to right to follow one breath."],
-      ["What does a wider segment tell me?", "That phase lasted longer. The segment after the pressure drops shows the time available for expiration before the end of this example."]
-    ]
-  },
-  zero: {
-    phase: 0, title: "Atmospheric zero",
-    questions: [
-      ["What does zero pressure mean here?", "The pressure equals the surrounding room pressure. The waveform readings are relative to that reference."],
-      ["Why is the baseline above the zero line?", "The ventilator maintains PEEP 5 in this example, so the baseline sits 5 cm H₂O above room pressure."]
-    ]
-  }
-};
+      const { name, examples } = toxidromes[index];
+      const items = examples.map(example => {
+        const item = document.createElement('li');
+        item.textContent = example;
+        return item;
+      });
+      examplesTitle.textContent = `${name} poisoning examples`;
+      poisoningExamples.replaceChildren(...items);
+      spotlight.hidden = false;
+      lineupIntro.hidden = true;
+      lineup.classList.add('is-focused');
+      const selected = cards[index];
+      characterLineup.replaceChildren(...cards.filter(card => card !== selected));
+      featuredCharacter.replaceChildren(selected);
+      cards.forEach(card => { card.inert = card !== selected; });
+      selected.tabIndex = -1;
+      selected.setAttribute('aria-disabled', 'true');
 
-let scalarTopic = null;
-let scalarQuestion = 0;
-const scalarDetailPage = byId("scalar-detail-page");
-const scalarDetailHeading = byId("scalar-detail-title");
-const scalarDetailQuestion = byId("scalar-detail-question");
-const scalarDetailAnswer = byId("scalar-detail-answer");
-const scalarDetailPrevious = byId("scalar-detail-previous");
-const scalarDetailNext = byId("scalar-detail-next");
-const scalarDetailReveal = byId("scalar-detail-reveal");
-const scalarDetailRelated = byId("scalar-detail-related");
+      viewedCharacters += 1;
+      characterCount.textContent = `${viewedCharacters} of ${cards.length}`;
+      window.scrollTo(0, 0);
+      examplesTitle.focus({ preventScroll: true });
 
-function setScalarDetailAnswer(reveal) {
-  scalarDetailAnswer.textContent = reveal ? scalarTopic.questions[scalarQuestion][1] : "";
-  scalarDetailAnswer.hidden = !reveal;
-  scalarDetailReveal.setAttribute("aria-expanded", String(reveal));
-  scalarDetailReveal.textContent = reveal ? "Hide answer" : "Show answer";
-}
+      if (reducedMotion.matches || motionPaused) return;
+      cards.forEach((card, position) => {
+        const before = positions[position];
+        const after = card.getBoundingClientRect();
+        const zoom = card === selected ? 2 : .1;
+        const x = (before.left - after.left) / zoom;
+        const y = (before.top - after.top) / zoom;
+        const scale = before.width / after.width;
+        const animation = card.animate([
+          { transform: `translate(${x}px, ${y}px) scale(${scale})` },
+          { transform: 'none' }
+        ], { duration: 580, easing: 'cubic-bezier(.2,.75,.25,1)' });
+        characterAnimations.set(card, animation);
+      });
+    }
 
-function showScalarQuestion(index) {
-  scalarQuestion = index;
-  const total = scalarTopic.questions.length;
-  scalarDetailQuestion.textContent = scalarTopic.questions[index][0];
-  byId("scalar-detail-progress").textContent = `Question ${index + 1} of ${total}`;
-  scalarDetailPrevious.disabled = index === 0;
-  scalarDetailNext.textContent = index === total - 1 ? "Back to waveform" : "Next question";
-  setScalarDetailAnswer(false);
-}
+    nextCharacter.addEventListener('click', showNextCharacter);
 
-scalarDetailReveal.addEventListener("click", () => setScalarDetailAnswer(scalarDetailAnswer.hidden));
-scalarDetailPrevious.addEventListener("click", () => {
-  showScalarQuestion(scalarQuestion - 1);
-  scalarDetailQuestion.focus();
-});
-scalarDetailNext.addEventListener("click", () => {
-  if (scalarQuestion === scalarTopic.questions.length - 1) {
-    location.hash = "#lesson-1";
-    return;
-  }
-  showScalarQuestion(scalarQuestion + 1);
-  scalarDetailQuestion.focus();
-});
+    function renderQuestion(number) {
+      const stage = number <= 3 ? 2 : 3;
+      questionCount.textContent = `Stage ${stage} · Question ${number <= 3 ? number : number - 3} of ${stage === 2 ? 3 : 5}`;
+      questionText.textContent = questions[number - 1];
+      if (number === toxidromeQuestion) {
+        const link = document.createElement('a');
+        link.href = '#toxidromes';
+        link.dataset.route = '';
+        link.className = 'question-link';
+        link.textContent = questionText.textContent;
+        const label = document.createElement('small');
+        label.textContent = 'Open the toxidrome lineup after answering aloud →';
+        link.append(label);
+        questionText.replaceChildren(link);
+      }
+      previousQuestion.href = number === 1 ? '#case-01' : `#question-${number - 1}`;
+      nextQuestion.hidden = number === questions.length;
+      nextQuestion.href = `#question-${number + 1}`;
+    }
 
-function openScalarTopic(topic) {
-  scalarTopic = topic;
-  scalarWholeBreathPaused = false;
-  stopScalar();
-  const phase = scalarPhases[topic.phase];
-  scalarRequestedPhase = topic.phase;
-  scalarTime = (phase.start + phase.end) / 2;
-  showScalar();
-  scalarDetailPage.style.setProperty("--detail-color", phase.color);
-  scalarDetailHeading.textContent = topic.title;
-  scalarDetailRelated.hidden = !topic.related;
-  if (topic.related) {
-    [scalarDetailRelated.href, scalarDetailRelated.textContent] = topic.related;
-  }
-  byId("scalar-detail-chart").append(byId("scalar-chart"));
-  showScalarQuestion(0);
-  scalarDetailHeading.focus();
-}
+    function showScreen(moveFocus) {
+      const requested = location.hash.slice(1);
+      const number = Number(/^question-([1-8])$/.exec(requested)?.[1]);
+      const screen = screens.get(number ? 'discussion' : requested === 'discussion' ? 'home' : requested)
+        || screens.get('home');
+      const route = number ? requested : screen.id;
+      if (route === activeRoute) return;
 
-function showLesson() {
-  const lessons = [
-    [lessonOne, byId("nav-one"), "Pressure–time scalar"],
-    [lessonTwo, byId("nav-two"), "PEEP and the pressure baseline"],
-    [lessonThree, byId("nav-three"), "Resistive airway pressure"]
-  ];
-  const key = location.hash.startsWith("#pressure-") ? location.hash.slice(10) : "";
-  const topic = Object.hasOwn(scalarTopics, key) ? scalarTopics[key] : null;
-  const returningFromDetail = !topic && scalarTopic !== null;
-  const active = Math.max(0, ["#lesson-1", "#lesson-2", "#lesson-3"].indexOf(location.hash));
-  lessons.forEach(([section, link], index) => {
-    section.hidden = index !== active || Boolean(topic);
-    if (index === active) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
-  });
-  scalarDetailPage.hidden = !topic;
-  document.title = `${topic?.title ?? lessons[active][2]} · Ventilator Academy`;
-  lesson.classList.toggle("scalar-home", active === 0);
-  if (topic) {
-    openScalarTopic(topic);
-  } else if (returningFromDetail) {
-    byId("scalar-stage").prepend(byId("scalar-chart"));
-    scalarTopic = null;
-    if (active === 0) scalarButtons[scalarPhaseIndex].focus();
-  }
-  if (active !== 0) stopScalar();
-  updatePlayback();
-  syncPeepPlayback();
-}
+      for (const section of screens.values()) section.hidden = section !== screen;
+      activeRoute = route;
+      if (number) {
+        if (monitor.parentElement !== discussionMonitor) discussionMonitor.append(monitor);
+        renderQuestion(number);
+      } else if (route === 'case-01' && monitor.parentElement !== bedsideMonitor) {
+        bedsideMonitor.append(monitor);
+      }
+      if (route === 'toxidromes') resetLineup();
+      syncMonitor();
 
-window.addEventListener("hashchange", showLesson);
-showPeepValues();
-showLesson();
-</script>
+      const heading = screen.querySelector('h1');
+      document.title = route === 'home' ? 'Case Discussion' : `${heading.textContent} | Case Discussion`;
+      if (moveFocus) {
+        (number ? questionText : heading).focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function navigate(hash, goBack = false) {
+      const destination = hash.slice(1);
+      if (destination === activeRoute) return;
+      if (goBack && history.state?.previousScreen === destination) {
+        history.back();
+        return;
+      }
+      if (goBack) {
+        history.replaceState(null, '', hash);
+      } else {
+        history.pushState({ previousScreen: activeRoute }, '', hash);
+      }
+      showScreen(true);
+    }
+
+    document.querySelector('main').addEventListener('click', event => {
+      const link = event.target.closest('a[data-route]');
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      event.preventDefault();
+      navigate(link.hash, link.hasAttribute('data-back'));
+    });
+
+    window.addEventListener('hashchange', () => showScreen(true));
+    window.addEventListener('popstate', () => showScreen(true));
+    showScreen(false);
+  </script>
 </body>
 </html>
