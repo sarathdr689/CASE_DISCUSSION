@@ -445,6 +445,8 @@
 
     .spotlight {
       --spotlight-gap: clamp(.45rem, 1.8vw, 1.4rem);
+      --orbit-width: clamp(5.4rem, 32%, 19rem);
+      position: relative;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: center;
@@ -452,7 +454,21 @@
       margin-inline: auto;
     }
 
-    .featured-character { grid-column: span 2; min-width: 0; }
+    .spotlight::before {
+      position: absolute;
+      inset: 26% auto auto 50%;
+      width: var(--orbit-width);
+      height: clamp(2rem, 36%, 8rem);
+      border: 1px solid #6ea7c880;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, #77aece13, transparent 72%);
+      box-shadow: 0 .16rem 1rem #3c86a027;
+      translate: -50%;
+      pointer-events: none;
+      content: "";
+    }
+
+    .featured-character { position: relative; grid-column: span 2; min-width: 0; }
     .spotlight .character {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -518,21 +534,58 @@
     @media (prefers-reduced-motion: reduce) {
       .lineup:not(.paused) .examples li { animation: none; }
     }
-    .lineup.is-focused .lineup-grid {
-      display: flex;
-      justify-content: start;
-      gap: .45rem;
-      margin: 0 auto .55rem;
-      max-width: 62rem;
+    .character-orbit {
+      position: absolute;
+      z-index: 1;
+      inset: 4% auto auto 50%;
+      width: var(--orbit-width);
+      height: clamp(4.6rem, 68%, 15rem);
+      translate: -50%;
+      pointer-events: none;
     }
 
-    .lineup.is-focused .lineup-grid .character { width: var(--character-width); zoom: .1; }
+    .orbit-character {
+      position: absolute;
+      top: var(--orbit-y);
+      left: var(--orbit-x);
+      display: grid;
+      width: clamp(1.65rem, 4.8vw, 3.6rem);
+      height: clamp(2.75rem, 15svh, 6.1rem);
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: .5rem;
+      background: #142138b0;
+      translate: -50% 0;
+      transform-origin: top left;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .orbit-character .portrait { width: 100%; height: 100%; min-height: 0; padding: .15rem; }
+    .orbit-character:hover, .orbit-character:focus-visible { border-color: var(--character-accent); }
+    .orbit-character:nth-child(1) { --orbit-x: 9%; --orbit-y: 48%; }
+    .orbit-character:nth-child(2) { --orbit-x: 26%; --orbit-y: 2%; }
+    .orbit-character:nth-child(3) { --orbit-x: 74%; --orbit-y: 2%; }
+    .orbit-character:nth-child(4) { --orbit-x: 91%; --orbit-y: 48%; }
+
+    @media (max-width: 39rem) {
+      .spotlight { --orbit-width: clamp(5.5rem, 29%, 10rem); }
+      .orbit-character {
+        width: clamp(1.35rem, 4.8vw, 1.8rem);
+        height: clamp(2.5rem, 10svh, 4.15rem);
+      }
+      .orbit-character:nth-child(1) { --orbit-x: 10%; --orbit-y: 51%; }
+      .orbit-character:nth-child(2) { --orbit-x: 17%; }
+      .orbit-character:nth-child(3) { --orbit-x: 83%; }
+      .orbit-character:nth-child(4) { --orbit-x: 90%; --orbit-y: 51%; }
+    }
+
     .lineup.is-focused .lineup-navigation { justify-content: center; }
     .lineup-navigation {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
+      gap: clamp(.38rem, 1.6vw, 1rem);
       max-width: 62rem;
       margin: .65rem auto 0;
     }
@@ -541,6 +594,7 @@
 
     .portrait {
       display: block;
+      transform-origin: top left;
       flex: none;
       width: 100%;
       height: clamp(4rem, 28svh, 12.5rem);
@@ -656,16 +710,6 @@
       .spotlight .portrait { height: clamp(4rem, 18svh, 7rem); }
     }
 
-    @media (max-height: 32rem), (max-width: 39rem) and (max-height: 38rem) {
-      .lineup-content { position: relative; }
-      .lineup.is-focused .lineup-grid {
-        position: absolute;
-        inset: auto auto .65rem 0;
-        gap: .2rem;
-        margin: 0;
-      }
-    }
-
     @media (max-width: 39rem) and (max-height: 38rem) {
       .lineup { padding-block: .45rem; }
       .lineup-intro { margin-bottom: .35rem; }
@@ -749,10 +793,10 @@
               <canvas class="ecg" id="ecg" role="img" aria-label="Simulated Lead II ECG waveform on a five-second strip with one-second markers"></canvas>
             </div>
             <dl class="vitals monitor-readouts" aria-label="Vital signs">
-              <div class="readout heart-rate"><dt>Heart rate</dt><dd><span class="value">48</span><span class="unit">beats/min</span></dd></div>
-              <div class="readout saturation"><dt>SpO<sub>2</sub></dt><dd><span class="value">88%</span><span class="unit">room air</span></dd></div>
-              <div class="readout respiration"><dt>Respiratory rate</dt><dd><span class="value">28</span><span class="unit">breaths/min</span></dd></div>
-              <div class="readout pressure"><dt>Blood pressure</dt><dd><span class="value">86/54</span><span class="unit">mmHg</span></dd></div>
+              <div class="readout heart-rate"><dt>Heart rate</dt><dd><span class="value" id="heart-rate-value">48</span><span class="unit">beats/min</span></dd></div>
+              <div class="readout saturation"><dt>SpO<sub>2</sub></dt><dd><span class="value" id="oxygen-value">88%</span><span class="unit">room air</span></dd></div>
+              <div class="readout respiration"><dt>Respiratory rate</dt><dd><span class="value" id="respiration-value">28</span><span class="unit">breaths/min</span></dd></div>
+              <div class="readout pressure"><dt>Blood pressure</dt><dd><span class="value" id="pressure-value">86/54</span><span class="unit">mmHg</span></dd></div>
               <div class="readout temperature"><dt>Temperature</dt><dd><span class="value">36.4</span><span class="unit">&deg;C</span></dd></div>
               <div class="readout consciousness"><dt>GCS</dt><dd><span class="value">9/15</span><span class="unit">E2 V2 M5</span></dd></div>
             </dl>
@@ -817,6 +861,7 @@
         <div class="lineup-grid" id="character-lineup"></div>
         <div class="spotlight" id="spotlight" hidden>
           <div class="featured-character" id="featured-character"></div>
+          <div class="character-orbit" id="character-orbit" role="group" aria-label="Choose a character to spotlight"></div>
           <section class="panel examples" aria-labelledby="examples-title">
             <h2 id="examples-title" tabindex="-1">Poisoning examples</h2>
             <ul id="poisoning-examples"></ul>
@@ -824,6 +869,7 @@
         </div>
         <div class="lineup-navigation">
           <p id="character-count" aria-live="polite"></p>
+          <button class="action secondary" id="previous-character" type="button" hidden>PREVIOUS</button>
           <button class="action" id="next-character" type="button">NEXT <span aria-hidden="true">&rarr;</span></button>
         </div>
       </div>
@@ -858,8 +904,30 @@
     const canvas = document.querySelector('#ecg');
     const ecg = canvas.getContext('2d');
     const monitorControl = document.querySelector('#monitor-control');
-    const beatInterval = 1.25;
     const stripDuration = 5;
+    const beats = [];
+    let beatCycleDuration = 0;
+    for (const rate of [48, 48, 49, 50, 49, 48, 47, 46, 47, 48, 49, 48]) {
+      beats.push({ rate, start: beatCycleDuration });
+      beatCycleDuration += 60 / rate;
+    }
+
+    const vitalTrends = [
+      {
+        output: document.querySelector('#respiration-value'), interval: 3.2,
+        values: ['28', '29', '30', '29', '27', '26', '27', '28', '29', '28']
+      },
+      {
+        output: document.querySelector('#oxygen-value'), interval: 2.6,
+        values: ['88%', '87%', '86%', '87%', '88%', '89%', '88%', '87%', '88%']
+      },
+      {
+        output: document.querySelector('#pressure-value'), interval: 7,
+        values: ['86/54', '84/52', '82/50', '85/53', '88/55', '87/54', '89/56', '86/53']
+      }
+    ];
+    const heartRateValue = document.querySelector('#heart-rate-value');
+    let lastVitalTick = -1;
     let ecgWidth = 0;
     let ecgHeight = 0;
     let elapsed = .4;
@@ -875,8 +943,31 @@
       return voltage * (1 - Math.cos(Math.PI * phase)) / 2;
     }
 
+    function cyclePosition(time) {
+      return ((time % beatCycleDuration) + beatCycleDuration) % beatCycleDuration;
+    }
+
+    function beatAt(position) {
+      return beats.findLast(beat => beat.start <= position);
+    }
+
+    function renderVitals() {
+      // Derive the displayed rate from the interval between ECG beats.
+      const { rate } = beatAt(cyclePosition(elapsed));
+      const readings = [
+        [heartRateValue, String(rate)],
+        ...vitalTrends.map(({ output, interval, values }) =>
+          [output, values[Math.floor(elapsed / interval) % values.length]]
+        )
+      ];
+      for (const [output, value] of readings) {
+        if (output.textContent !== value) output.textContent = value;
+      }
+    }
+
     function leadII(time) {
-      const phase = ((time % beatInterval) + beatInterval) % beatInterval;
+      const position = cyclePosition(time);
+      const phase = position - beatAt(position).start;
       // P onset is 160 ms before QRS onset. Q, R and S together span 90 ms.
       return lobe(phase, 0, .052, .100, .16)
         + lobe(phase, .160, .173, .181, -.12)
@@ -893,9 +984,6 @@
       const speed = (right - left) / stripDuration;
       const baseline = plotHeight * .65;
       const gain = plotHeight * .49;
-      const sweepTime = elapsed % stripDuration;
-      const gapDuration = .08;
-      const phaseOffset = .09;
       ecg.clearRect(0, 0, ecgWidth, ecgHeight);
 
       ecg.lineWidth = 1;
@@ -928,39 +1016,31 @@
       ecg.strokeStyle = '#346452';
       ecg.stroke();
 
-      // Each sweep contains four beats. Leave a short gap ahead of the live cursor.
+      // New samples enter from the right and older samples move off the left edge.
+      const stripStart = elapsed - stripDuration;
       ecg.beginPath();
-      let drawing = false;
-      for (let x = left; x <= right; x += .25) {
-        const time = (x - left) / speed;
-        const aheadOfSweep = (time - sweepTime + stripDuration) % stripDuration;
-        if (!frozen && aheadOfSweep > 0 && aheadOfSweep < gapDuration) {
-          drawing = false;
-          continue;
-        }
-
-        const y = baseline - leadII(time - phaseOffset) * gain;
-        if (drawing) ecg.lineTo(x, y);
-        else ecg.moveTo(x, y);
-        drawing = true;
+      ecg.moveTo(left, baseline - leadII(stripStart) * gain);
+      for (let x = left + .25; x <= right; x += .25) {
+        const time = stripStart + (x - left) / speed;
+        ecg.lineTo(x, baseline - leadII(time) * gain);
       }
       ecg.strokeStyle = '#75ff9e';
       ecg.lineWidth = 1.7;
       ecg.lineJoin = 'round';
       ecg.stroke();
-
-      if (!frozen) {
-        ecg.beginPath();
-        ecg.arc(left + sweepTime * speed, baseline - leadII(sweepTime - phaseOffset) * gain, 2, 0, Math.PI * 2);
-        ecg.fillStyle = '#baffce';
-        ecg.fill();
-      }
     }
 
     function animateMonitor(timestamp) {
       if (previousFrame !== null) elapsed += (timestamp - previousFrame) / 1000;
       previousFrame = timestamp;
-      if (!monitor.closest('[hidden]')) renderMonitor();
+      if (!monitor.closest('[hidden]')) {
+        renderMonitor();
+        const tick = Math.floor(elapsed * 10);
+        if (tick !== lastVitalTick) {
+          renderVitals();
+          lastVitalTick = tick;
+        }
+      }
       frame = requestAnimationFrame(animateMonitor);
     }
 
@@ -980,6 +1060,7 @@
       frozen = !frozen;
       syncMonitor();
       renderMonitor();
+      renderVitals();
     });
     document.addEventListener('visibilitychange', syncMonitor);
 
@@ -1036,14 +1117,16 @@
     const characterLineup = document.querySelector('#character-lineup');
     const spotlight = document.querySelector('#spotlight');
     const featuredCharacter = document.querySelector('#featured-character');
+    const characterOrbit = document.querySelector('#character-orbit');
     const examplesTitle = document.querySelector('#examples-title');
     const poisoningExamples = document.querySelector('#poisoning-examples');
     const characterCount = document.querySelector('#character-count');
     const nextCharacter = document.querySelector('#next-character');
+    const previousCharacter = document.querySelector('#previous-character');
     const characterAnimations = new Map();
     let motionPaused = reducedMotion.matches;
-    let firstCharacter = 0;
-    let viewedCharacters = 0;
+    const viewedCharacters = new Set();
+    let activeCharacter = -1;
 
     function renderFigure({ style, accent, skin, pupil, shirt, sweat }) {
       const agitated = style === 'sympathomimetic';
@@ -1110,12 +1193,20 @@
           <span class="character-name" id="character-name-${index}">${name}</span>
           <span class="character-signs" id="character-signs-${index}">${signs.map(sign => `<span>${sign}</span>`).join('')}</span>
         </span>`;
-      card.addEventListener('click', () => {
-        if (viewedCharacters > 0) return;
-        firstCharacter = index;
-        showNextCharacter();
-      });
+      card.addEventListener('click', () => showCharacter(index, true));
       return card;
+    });
+
+    const orbitButtons = toxidromes.map((toxidrome, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'orbit-character';
+      button.title = toxidrome.name;
+      button.setAttribute('aria-label', `Spotlight ${toxidrome.name}`);
+      button.style.setProperty('--character-accent', toxidrome.accent);
+      button.innerHTML = renderFigure(toxidrome);
+      button.addEventListener('click', () => showCharacter(index, true));
+      return button;
     });
 
     function syncLineupMotion() {
@@ -1128,77 +1219,102 @@
       syncLineupMotion();
     });
 
-    function resetLineup() {
-      firstCharacter = 0;
-      viewedCharacters = 0;
+    function cancelCharacterTransitions() {
       for (const animation of characterAnimations.values()) animation.cancel();
       characterAnimations.clear();
+    }
+
+    function resetLineup() {
+      activeCharacter = -1;
+      viewedCharacters.clear();
+      cancelCharacterTransitions();
       characterLineup.replaceChildren(...cards);
-      cards.forEach(card => {
-        card.inert = false;
-        card.removeAttribute('tabindex');
-        card.removeAttribute('aria-disabled');
-      });
+      cards.forEach(card => { card.disabled = false; });
+      characterOrbit.replaceChildren();
       lineup.classList.remove('is-focused');
       spotlight.hidden = true;
+      characterLineup.hidden = false;
       lineupIntro.hidden = false;
+      previousCharacter.hidden = true;
+      nextCharacter.removeAttribute('aria-label');
       characterCount.textContent = '';
       syncLineupMotion();
     }
 
-    function showNextCharacter() {
-      if (viewedCharacters === cards.length) {
-        navigate('#question-6');
-        return;
-      }
+    function characterIndex(offset) {
+      return (activeCharacter + offset + cards.length) % cards.length;
+    }
 
-      const index = (firstCharacter + viewedCharacters) % cards.length;
-      const positions = cards.map(card => card.getBoundingClientRect());
-      for (const animation of characterAnimations.values()) animation.cancel();
-      characterAnimations.clear();
+    function animateCharacterEntry(element, before, zoom = 1) {
+      const after = element.getBoundingClientRect();
+      if (!before.width || !after.width || !after.height) return;
+      const x = (before.left - after.left) / zoom;
+      const y = (before.top - after.top) / zoom;
+      const scaleX = before.width / after.width;
+      const scaleY = before.height / after.height;
+      const animation = element.animate([
+        { transform: `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})` },
+        { transform: 'none' }
+      ], { duration: 580, easing: 'cubic-bezier(.2,.75,.25,1)' });
+      characterAnimations.set(element, animation);
+    }
 
-      const { examples, accent } = toxidromes[index];
+    function showCharacter(index, moveFocus) {
+      if (index === activeCharacter) return;
+
+      const positions = cards.map((card, position) => {
+        const source = activeCharacter < 0 || position === activeCharacter ? card : orbitButtons[position];
+        return source.querySelector('.portrait').getBoundingClientRect();
+      });
+      cancelCharacterTransitions();
+      activeCharacter = index;
+      viewedCharacters.add(index);
+
+      const { name, examples, accent } = toxidromes[index];
       spotlight.style.setProperty('--character-accent', accent);
-      const items = examples.map((example, position) => {
+      examplesTitle.setAttribute('aria-label', `Poisoning examples for ${name}`);
+      poisoningExamples.replaceChildren(...examples.map((example, position) => {
         const item = document.createElement('li');
         item.textContent = example;
         item.style.setProperty('--example-delay', `${position * 90}ms`);
         return item;
-      });
-      poisoningExamples.replaceChildren(...items);
-      spotlight.hidden = false;
-      lineupIntro.hidden = true;
-      lineup.classList.add('is-focused');
-      const selected = cards[index];
-      characterLineup.replaceChildren(...cards.filter(card => card !== selected));
-      featuredCharacter.replaceChildren(selected);
-      cards.forEach(card => { card.inert = card !== selected; });
-      selected.tabIndex = -1;
-      selected.setAttribute('aria-disabled', 'true');
+      }));
 
-      viewedCharacters += 1;
-      characterCount.textContent = `${viewedCharacters} of ${cards.length}`;
+      const selected = cards[index];
+      selected.disabled = true;
+      featuredCharacter.replaceChildren(selected);
+      const order = [1, 2, 3, 4].map(characterIndex);
+      characterOrbit.replaceChildren(...order.map(position => orbitButtons[position]));
+      characterLineup.hidden = true;
+      lineupIntro.hidden = true;
+      spotlight.hidden = false;
+      previousCharacter.hidden = false;
+      lineup.classList.add('is-focused');
+
+      characterCount.textContent = `${viewedCharacters.size} of ${cards.length}`;
+      nextCharacter.setAttribute('aria-label', viewedCharacters.size === cards.length
+        ? 'Next, continue to investigations'
+        : 'Next character');
       window.scrollTo(0, 0);
-      examplesTitle.focus({ preventScroll: true });
+      if (moveFocus) examplesTitle.focus({ preventScroll: true });
 
       if (reducedMotion.matches || motionPaused) return;
-      cards.forEach((card, position) => {
-        const before = positions[position];
-        const after = card.getBoundingClientRect();
-        const zoom = card === selected ? 2 : .1;
-        const x = (before.left - after.left) / zoom;
-        const y = (before.top - after.top) / zoom;
-        const scaleX = before.width / after.width;
-        const scaleY = before.height / after.height;
-        const animation = card.animate([
-          { transform: `translate(${x}px, ${y}px) scale(${scaleX}, ${scaleY})` },
-          { transform: 'none' }
-        ], { duration: 580, easing: 'cubic-bezier(.2,.75,.25,1)' });
-        characterAnimations.set(card, animation);
+      animateCharacterEntry(selected.querySelector('.portrait'), positions[index], 2);
+      order.forEach(position => {
+        animateCharacterEntry(orbitButtons[position].querySelector('.portrait'), positions[position]);
       });
     }
 
-    nextCharacter.addEventListener('click', showNextCharacter);
+    previousCharacter.addEventListener('click', () => showCharacter(characterIndex(-1), false));
+
+    nextCharacter.addEventListener('click', () => {
+      if (viewedCharacters.size === cards.length) {
+        navigate('#question-6');
+        return;
+      }
+      const next = [1, 2, 3, 4, 5].map(characterIndex).find(index => !viewedCharacters.has(index));
+      showCharacter(next, activeCharacter < 0);
+    });
 
     function renderQuestion(number) {
       const isStageTwo = number <= stageTwoCount;
@@ -1246,6 +1362,7 @@
       }
       if (route === 'toxidromes') resetLineup();
       syncMonitor();
+      if (number || route === 'case-01') renderVitals();
 
       const heading = screen.querySelector('h1');
       document.title = route === 'home' ? 'Case Discussion' : `${heading.textContent} | Case Discussion`;
