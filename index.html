@@ -378,7 +378,7 @@
       --character-width: clamp(9rem, 15vw, 12.5rem);
       min-height: 100svh;
       padding: clamp(.85rem, 3vw, 2.5rem);
-      background: radial-gradient(ellipse at 50% 0%, #233951, #101a2e 54%, #080f24 90%);
+      background: radial-gradient(ellipse at 30% 15%, #203752, #080e1d 75%);
     }
 
     .lineup-content { max-width: 82rem; margin-inline: auto; }
@@ -411,23 +411,35 @@
       flex-direction: column;
       align-items: stretch;
       width: var(--character-width);
-      min-height: 20.25rem;
+      min-height: 20rem;
       overflow: hidden;
       padding: 0;
       border: 1px solid #41536d;
       border-radius: .8rem;
-      background: #111d34;
+      background: #142138;
       color: inherit;
       text-align: left;
       transform-origin: top left;
     }
 
     button.character { font: inherit; cursor: pointer; }
-    button.character:hover { border-color: var(--cyan); }
+    button.character:hover { border-color: var(--character-accent); }
     .character-description { display: block; padding: .7rem .55rem; }
-    .character-name { display: block; margin-bottom: .45rem; font-size: .85rem; font-weight: 800; }
+    .character-name {
+      display: block;
+      margin-bottom: .45rem;
+      color: var(--character-accent);
+      font-size: .8rem;
+      font-weight: 800;
+      text-align: center;
+      text-transform: uppercase;
+    }
     .character-signs { display: block; color: #c5d4e9; font-size: .72rem; line-height: 1.42; }
-    .character-signs > span { display: list-item; margin-left: .85rem; list-style: disc; }
+    .character-signs > span {
+      display: block;
+      padding: .25rem .1rem;
+      border-top: 1px solid #334158;
+    }
 
     .spotlight {
       display: grid;
@@ -439,14 +451,35 @@
     }
 
     .spotlight .character { zoom: 2; }
-    .spotlight .examples { line-height: 1.55; }
-    .examples ul { margin: 0; padding-inline-start: 1.3rem; }
-    .examples li + li { margin-top: .45rem; }
+    .spotlight .examples {
+      border: 0;
+      border-inline-start: 2px solid var(--character-accent);
+      border-radius: 0;
+      background: transparent;
+      line-height: 1.55;
+    }
+
+    .examples h2 { color: var(--character-accent); }
+    .examples ul { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+    .examples li {
+      padding: .65rem .85rem;
+      border: 1px solid #32465e;
+      border-radius: .5rem;
+      background: #15243a;
+    }
+
+    .lineup:not(.paused) .examples li {
+      animation: example-enter .55s var(--example-delay) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lineup:not(.paused) .examples li { animation: none; }
+    }
     .lineup.is-focused .lineup-grid {
       display: flex;
       justify-content: start;
       gap: .45rem;
-      margin: 1rem auto 0;
+      margin: 0 auto 1rem;
       max-width: 62rem;
     }
 
@@ -464,250 +497,63 @@
     .lineup-navigation p { color: var(--muted); }
 
     .portrait {
-      position: relative;
       display: block;
       flex: none;
-      height: 11rem;
-      overflow: hidden;
-      isolation: isolate;
-      border-bottom: 1px solid #455874;
-      background: radial-gradient(ellipse at 50% 39%, var(--halo), #10182b 76%);
+      width: 100%;
+      height: 12.5rem;
+      padding: .5rem .25rem .25rem;
     }
 
-    .portrait::after {
-      position: absolute;
-      z-index: -1;
-      right: 15%;
-      bottom: 2%;
-      left: 15%;
-      height: 18%;
-      border-radius: 50%;
-      background: #03081085;
-      filter: blur(.4rem);
-      content: "";
-    }
-
-    .person {
-      position: absolute;
-      inset: auto 0 0;
-      width: 8rem;
-      height: 10.1rem;
-      margin-inline: auto;
-      transform-origin: center bottom;
-    }
-
-    .person span { position: absolute; display: block; }
-    .torso {
-      z-index: 2;
-      right: 18%;
-      bottom: -10%;
-      left: 18%;
-      height: 52%;
-      border-radius: 42% 42% 14% 14% / 27% 27% 8% 8%;
-      background: linear-gradient(106deg, #0006, transparent 32%, #fff2 58%, #0007), var(--shirt);
-      box-shadow: inset 0 .15rem .35rem #ffffff35;
-      transform-origin: center bottom;
-      animation: breathe var(--breath, 2.8s) ease-in-out infinite;
-    }
-
-    .torso::after {
-      position: absolute;
-      inset: 4% 29% auto;
-      height: 19%;
-      border-radius: 0 0 48% 48%;
-      border-bottom: .17rem solid #0007;
-      content: "";
-    }
-
-    .arm {
-      z-index: 1;
-      bottom: -8%;
-      width: 22%;
-      height: 44%;
-      border-radius: 50% 50% 32% 44%;
-      background: linear-gradient(90deg, #0006, #fff2, #0006), var(--shirt);
-      transform-origin: center top;
-    }
-
-    .arm.left { left: 16%; transform: rotate(13deg); }
-    .arm.right { right: 16%; transform: rotate(-13deg); }
-    .arm::after {
-      position: absolute;
-      right: 12%;
-      bottom: -14%;
-      left: 12%;
-      height: 28%;
-      border-radius: 40%;
-      background: var(--skin);
-      content: "";
-    }
-
-    .head {
-      z-index: 3;
-      top: 9%;
-      left: 30%;
-      width: 40%;
-      height: 45%;
-      transform-origin: center 88%;
-    }
-
-    .neck {
-      z-index: 2;
-      left: 41%;
-      top: 47%;
-      width: 18%;
-      height: 15%;
-      border-radius: 0 0 40% 40%;
-      background: linear-gradient(#0006, transparent), var(--skin);
-    }
-
-    .ears {
-      inset: 36% -8% 29%;
-      border-radius: 45%;
-      background: linear-gradient(#0002, #0004), var(--skin);
-    }
-
-    .face {
-      inset: 0;
-      border-radius: 42% 42% 46% 46% / 36% 36% 56% 55%;
-      background: radial-gradient(ellipse at 24% 62%, var(--flush, transparent), transparent 25%),
-        radial-gradient(ellipse at 77% 62%, var(--flush, transparent), transparent 25%),
-        radial-gradient(ellipse at 34% 34%, #fff5, transparent 52%),
-        linear-gradient(109deg, transparent 35%, #0005 100%), var(--skin);
-      box-shadow: .15rem .22rem .4rem #05060c52;
-    }
-
-    .hair {
-      inset: -8% -2% auto;
-      height: var(--hair-height, 35%);
-      border-radius: var(--hair-shape, 48% 53% 23% 14%);
-      background: linear-gradient(130deg, #ffffff24, transparent 48%, #0008), var(--hair);
-      box-shadow: inset 0 -.15rem #0004;
-      transform: rotate(var(--hair-angle, -5deg));
-    }
-
-    .eye {
-      top: 44%;
-      width: 23%;
-      height: var(--eye-height, 10%);
-      overflow: hidden;
-      border-radius: 55%;
-      background: #f9eee5;
-      outline: 1px solid #362723b0;
-      transform: rotate(var(--eye-angle, 0deg));
-    }
-
-    .eye.left { left: 16%; }
-    .eye.right { right: 16%; }
-    .eye::after {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: var(--pupil, 34%);
-      aspect-ratio: 1;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      background: #191d25;
-      content: "";
-    }
-
-    .brow {
-      top: 34%;
-      width: 24%;
-      height: 6%;
-      border-radius: 50%;
-      background: var(--hair);
-    }
-
-    .brow.left { left: 15%; transform: rotate(var(--brow-angle, -7deg)); }
-    .brow.right { right: 15%; transform: rotate(calc(-1 * var(--brow-angle, -7deg))); }
-    .nose {
-      top: 47%;
-      left: 44%;
-      width: 12%;
-      height: 16%;
-      border-radius: 60%;
-      box-shadow: .1rem .12rem .1rem #50332780;
-    }
-
-    .mouth {
-      top: 72%;
-      left: 39%;
-      width: 22%;
-      height: var(--mouth-height, 6%);
-      border-radius: 55%;
-      background: #743d3a;
-      box-shadow: 0 .12rem #ffd8ca48;
-    }
-
-    .drop {
-      z-index: 5;
-      top: var(--drop-top);
-      left: var(--drop-left);
-      width: .24rem;
-      height: .42rem;
-      border-radius: 55% 60% 68% 70%;
-      background: #a4e8ff;
-      opacity: 0;
-      animation: sweat 1.7s var(--delay) ease-in infinite;
-    }
-
-    .cholinergic { --skin: #bd8a6a; --shirt: #396b78; --hair: #22232d; --halo: #2d596e; --pupil: 15%; --brow-angle: -20deg; --mouth-height: 9%; }
-    .anticholinergic { --skin: #e5ad91; --shirt: #87536d; --hair: #6a3930; --halo: #674254; --pupil: 62%; --flush: #df5177c9; --hair-height: 35%; --hair-angle: 11deg; --eye-height: 14%; --mouth-height: 13%; }
-    .sympathomimetic { --skin: #a56c54; --shirt: #93633f; --hair: #2a1d24; --halo: #624f3b; --pupil: 62%; --hair-height: 27%; --brow-angle: 21deg; --eye-height: 13%; }
-    .opioid { --skin: #d2a68e; --shirt: #4b568b; --hair: #393141; --halo: #3b4f79; --pupil: 16%; --eye-height: 5%; --breath: 5.5s; --mouth-height: 9%; }
-    .sedative { --skin: #8c5c48; --shirt: #456a60; --hair: #201e29; --halo: #3d6058; --eye-height: 6%; --breath: 4.2s; --hair-height: 40%; --hair-shape: 60% 42% 55% 16%; }
-
-    .cholinergic .arm.right { animation: twitch 1.45s steps(1, end) infinite; }
-    .anticholinergic .head { animation: restless 1.35s ease-in-out infinite; }
-    .sympathomimetic .person { animation: agitate .62s ease-in-out infinite; }
-    .opioid .head { animation: nod 5s ease-in-out infinite alternate; }
-    .sedative .person { animation: sway 3.8s ease-in-out infinite alternate; }
+    .portrait .drop { animation: drip 1.5s linear infinite; }
+    .portrait .tremor { animation: tremor .15s infinite alternate; }
+    .portrait .agitated { animation: agitate .4s infinite alternate; transform-origin: 50% 95%; }
+    .portrait .nod { animation: nod 3s infinite alternate ease-in-out; transform-origin: 50% 90px; }
+    .portrait .sway { animation: sway 2.5s infinite alternate ease-in-out; transform-origin: 50% 95%; }
+    .portrait .slow { animation: breath 7s infinite ease-in-out; transform-origin: 50% 140px; }
+    .portrait .fast { animation: breath .8s infinite ease-in-out; transform-origin: 50% 140px; }
     .lineup.paused .portrait * { animation-play-state: paused; }
 
-    @keyframes breathe {
-      0%, 100% { scale: 1 1; }
-      42% { scale: 1.045 1.07; }
+    @keyframes drip {
+      0% { transform: translateY(-5px); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(28px); opacity: 0; }
     }
 
-    @keyframes sweat {
-      5% { opacity: .95; }
-      65% { opacity: .75; }
-      100% { opacity: 0; translate: .12rem 1.1rem; }
-    }
-
-    @keyframes twitch {
-      0%, 29%, 45%, 80%, 100% { transform: rotate(-13deg); }
-      36%, 58% { transform: rotate(-23deg) translateY(-.22rem); }
-    }
-
-    @keyframes restless {
-      0%, 100% { transform: rotate(-9deg) translateX(-.12rem); }
-      45%, 64% { transform: rotate(10deg) translateX(.22rem); }
+    @keyframes tremor {
+      from { transform: translateX(-1.5px); }
+      to { transform: translateX(1.5px); }
     }
 
     @keyframes agitate {
-      0%, 100% { transform: rotate(-4deg) translateY(.08rem); }
-      35% { transform: rotate(4deg) translate(.2rem, -.22rem); }
-      68% { transform: rotate(2deg) translate(-.14rem, -.08rem); }
-    }
-
-    @keyframes nod {
-      0% { transform: rotate(8deg) translateY(.12rem); }
-      100% { transform: rotate(20deg) translateY(.4rem); }
+      from { transform: rotate(-3deg); }
+      to { transform: rotate(3deg); }
     }
 
     @keyframes sway {
-      0% { transform: rotate(-12deg); }
-      100% { transform: rotate(9deg) translateY(.17rem); }
+      from { transform: rotate(-5deg); }
+      to { transform: rotate(5deg); }
+    }
+
+    @keyframes nod {
+      from { transform: rotate(-3deg); }
+      to { transform: rotate(10deg); }
+    }
+
+    @keyframes breath {
+      0%, 100% { transform: scaleX(1); }
+      50% { transform: scaleX(1.055); }
+    }
+
+    @keyframes example-enter {
+      from { opacity: 0; transform: translateY(.75rem); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     @media (max-width: 50rem) {
       .lineup-grid { grid-template-columns: repeat(auto-fit, var(--character-width)); }
       .spotlight { grid-template-columns: minmax(0, 1fr); }
       .character { min-height: 17.5rem; }
-      .portrait { height: 8rem; }
-      .person { scale: .76; }
+      .portrait { height: 9rem; }
     }
 
     @media (max-width: 24rem) {
@@ -815,8 +661,9 @@
           <a class="back" href="#question-5" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to question</a>
           <button class="monitor-control" id="lineup-motion" type="button">Pause animation</button>
         </header>
-        <h1 class="lineup-title" id="lineup-title" tabindex="-1">Clinical toxidromes</h1>
-        <p class="lineup-intro" id="lineup-intro">Select a character to see examples.</p>
+        <h1 class="lineup-title" id="lineup-title" tabindex="-1">Toxidrome line-up</h1>
+        <p class="lineup-intro" id="lineup-intro">Select a character to explore.</p>
+        <div class="lineup-grid" id="character-lineup"></div>
         <div class="spotlight" id="spotlight" hidden>
           <div id="featured-character"></div>
           <section class="panel examples" aria-labelledby="examples-title">
@@ -824,7 +671,6 @@
             <ul id="poisoning-examples"></ul>
           </section>
         </div>
-        <div class="lineup-grid" id="character-lineup"></div>
         <div class="lineup-navigation">
           <p id="character-count" aria-live="polite"></p>
           <button class="action" id="next-character" type="button">NEXT <span aria-hidden="true">&rarr;</span></button>
@@ -962,27 +808,32 @@
 
     const toxidromes = [
       {
-        style: 'cholinergic', name: 'Cholinergic', sweat: true,
+        style: 'cholinergic', name: 'Cholinergic',
+        accent: '#55dfd1', skin: '#dfb795', pupil: 1.3, shirt: '#236e76', sweat: true,
         signs: ['Miosis', 'Sweating', 'Salivation / bronchorrhoea', 'Fasciculations', 'Possible bradycardia'],
         examples: ['Organophosphates (OP)', 'Carbamates', 'Physostigmine']
       },
       {
         style: 'anticholinergic', name: 'Anticholinergic',
+        accent: '#ff9589', skin: '#e99583', pupil: 6, shirt: '#a64c40',
         signs: ['Mydriasis', 'Hot, dry, flushed skin', 'Delirium', 'Tachycardia', 'Urinary retention'],
         examples: ['Atropine', 'Datura', 'Diphenhydramine', 'Tricyclic antidepressants (TCAs)']
       },
       {
-        style: 'sympathomimetic', name: 'Sympathomimetic', sweat: true,
+        style: 'sympathomimetic', name: 'Sympathomimetic',
+        accent: '#ffd16d', skin: '#dfaa85', pupil: 6, shirt: '#946321', sweat: true,
         signs: ['Mydriasis', 'Sweating', 'Agitation / tremor', 'Tachycardia', 'Hypertension'],
         examples: ['Cocaine', 'Amphetamine', 'Methamphetamine', 'Ephedrine']
       },
       {
         style: 'opioid', name: 'Opioid',
+        accent: '#c2b2ff', skin: '#c3b4ac', pupil: 1.2, shirt: '#53538b',
         signs: ['Miosis', 'Depressed consciousness', 'Slow, shallow breathing', 'Reduced bowel activity'],
         examples: ['Morphine', 'Heroin', 'Fentanyl', 'Methadone']
       },
       {
         style: 'sedative', name: 'Sedative-hypnotic',
+        accent: '#95c9ff', skin: '#d6b59c', pupil: 3.5, shirt: '#3e6385',
         signs: ['Variable pupils', 'Depressed consciousness', 'Ataxia', 'Reduced tone', 'Possible respiratory depression'],
         examples: ['Diazepam', 'Alprazolam', 'Phenobarbital', 'Zolpidem']
       }
@@ -1003,30 +854,62 @@
     let firstCharacter = 0;
     let viewedCharacters = 0;
 
-    const cards = toxidromes.map(({ style, name, signs, sweat }, index) => {
+    function renderFigure({ style, accent, skin, pupil, shirt, sweat }) {
+      const agitated = style === 'sympathomimetic';
+      const drowsy = style === 'opioid' || style === 'sedative';
+      const tremor = sweat ? 'tremor' : '';
+      const arms = agitated
+        ? 'M43 108 L21 82 L14 52 M87 108 L108 82 L115 52'
+        : 'M43 108 Q20 141 27 180 M87 108 Q110 141 103 180';
+      const droplets = sweat
+        ? [[27, 37], [100, 40], [39, 75], [95, 96], [50, 127]].map(([x, y], index) =>
+          `<path class="drop" style="animation-delay: -${index * .3}s" d="M${x} ${y} q-7 8 0 11 q7 -3 0 -11" fill="#75ddff"/>`
+        ).join('')
+        : '';
+
+      return `<svg class="portrait" viewBox="0 0 130 310" aria-hidden="true" focusable="false">
+        <ellipse cx="65" cy="292" rx="46" ry="7" fill="#050a14"/>
+        <g class="${agitated ? 'agitated' : style === 'sedative' ? 'sway' : ''}">
+          <path d="M48 185 L43 280 M82 185 L87 280" stroke="#45576e" stroke-width="24" stroke-linecap="round"/>
+          <path d="M43 282 L30 288 M87 282 L100 288" stroke="#19232e" stroke-width="14" stroke-linecap="round"/>
+          <path class="${tremor}" d="${arms}" fill="none" stroke="${skin}" stroke-width="15" stroke-linecap="round"/>
+          <g class="${drowsy ? 'slow' : agitated ? 'fast' : ''}">
+            <path d="M43 96 Q65 89 87 96 Q98 104 91 143 L88 191 Q65 198 42 191 L39 143 Q32 104 43 96" fill="${shirt}" stroke="${accent}" stroke-opacity=".6"/>
+            <path d="M46 112 Q65 122 84 112" fill="none" stroke="#ffffff" stroke-opacity=".18"/>
+          </g>
+          <g class="${drowsy ? 'nod' : ''}">
+            <rect x="54" y="77" width="22" height="25" rx="5" fill="${skin}"/>
+            <ellipse cx="65" cy="50" rx="33" ry="39" fill="${skin}"/>
+            <path d="M32 41 Q23 5 63 6 Q104 4 98 39 L86 23 Q62 29 45 21Z" fill="#26303f"/>
+            <ellipse cx="51" cy="46" rx="10" ry="${drowsy ? 5 : 9}" fill="white"/>
+            <ellipse cx="79" cy="46" rx="10" ry="${drowsy ? 5 : 9}" fill="white"/>
+            <circle cx="51" cy="46" r="${pupil}" fill="#101823"/>
+            <circle cx="79" cy="46" r="${pupil}" fill="#101823"/>
+            <path d="M41 35 Q51 ${agitated ? 41 : 30} 61 36 M69 36 Q79 ${agitated ? 41 : 30} 89 35" fill="none" stroke="#513b32" stroke-width="3"/>
+            <path d="M65 48 L60 59 L69 60" stroke="#946c59" fill="none" stroke-width="2"/>
+            <ellipse cx="65" cy="73" rx="7" ry="${agitated ? 9 : drowsy ? 6 : 4}" fill="#6e3a39"/>
+            ${style === 'anticholinergic' ? `<ellipse cx="42" cy="62" rx="11" ry="7" fill="#ff423e" opacity=".5"/>
+              <ellipse cx="88" cy="62" rx="11" ry="7" fill="#ff423e" opacity=".5"/><text x="103" y="25" fill="#ffb29e" font-size="17">?</text>` : ''}
+            ${style === 'cholinergic' ? '<path class="drop" d="M70 74 q-6 13 0 17 q8 -5 0 -17" fill="#b2f1ff"/>' : ''}
+          </g>
+          ${droplets}
+          ${sweat ? '<g class="tremor" stroke="#b0f9ff" stroke-width="1.8" fill="none"><path d="M8 138 l5 5 -5 5 M118 138 l-5 5 5 5 M22 225 l-5 5 5 5"/></g>' : ''}
+          ${drowsy ? '<text x="103" y="20" font-size="15" fill="#adcaff">Zz</text>' : ''}
+        </g>
+        <rect x="27" y="301" width="76" height="3" rx="2" fill="${accent}"/>
+        </svg>`;
+    }
+
+    const cards = toxidromes.map((toxidrome, index) => {
+      const { name, signs, accent } = toxidrome;
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'character';
+      card.style.setProperty('--character-accent', accent);
       card.setAttribute('aria-labelledby', `character-name-${index}`);
       card.setAttribute('aria-describedby', `character-signs-${index}`);
-      const droplets = sweat ? `
-        <span class="drop" style="--drop-left: 12%; --drop-top: 44%; --delay: -.25s"></span>
-        <span class="drop" style="--drop-left: 80%; --drop-top: 24%; --delay: -.85s"></span>
-        <span class="drop" style="--drop-left: 70%; --drop-top: 53%; --delay: -1.35s"></span>` : '';
       card.innerHTML = `
-        <span class="portrait ${style}" aria-hidden="true">
-          <span class="person">
-            <span class="arm left"></span><span class="arm right"></span>
-            <span class="torso"></span><span class="neck"></span>
-            <span class="head">
-              <span class="ears"></span><span class="face"></span><span class="hair"></span>
-              <span class="brow left"></span><span class="brow right"></span>
-              <span class="eye left"></span><span class="eye right"></span>
-              <span class="nose"></span><span class="mouth"></span>
-              ${droplets}
-            </span>
-          </span>
-        </span>
+        ${renderFigure(toxidrome)}
         <span class="character-description">
           <span class="character-name" id="character-name-${index}">${name}</span>
           <span class="character-signs" id="character-signs-${index}">${signs.map(sign => `<span>${sign}</span>`).join('')}</span>
@@ -1078,10 +961,12 @@
       for (const animation of characterAnimations.values()) animation.cancel();
       characterAnimations.clear();
 
-      const { name, examples } = toxidromes[index];
-      const items = examples.map(example => {
+      const { name, examples, accent } = toxidromes[index];
+      spotlight.style.setProperty('--character-accent', accent);
+      const items = examples.map((example, position) => {
         const item = document.createElement('li');
         item.textContent = example;
+        item.style.setProperty('--example-delay', `${position * 90}ms`);
         return item;
       });
       examplesTitle.textContent = `${name} poisoning examples`;
