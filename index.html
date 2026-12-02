@@ -222,6 +222,70 @@
     .pressure { --reading: #ffb2cf; }
     .temperature, .consciousness { --reading: #eef4fc; }
 
+    .assessment { padding: 0; }
+
+    .assessment summary {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      min-height: 3rem;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .assessment summary::-webkit-details-marker { display: none; }
+    .assessment summary:hover { color: var(--cyan); }
+
+    .assessment summary::after {
+      width: .5rem;
+      height: .5rem;
+      margin-left: auto;
+      border-right: 2px solid var(--cyan);
+      border-bottom: 2px solid var(--cyan);
+      transform: translateY(-.15rem) rotate(45deg);
+      content: "";
+    }
+
+    .assessment details[open] > summary::after,
+    .assessment[open] > summary::after { transform: translateY(.1rem) rotate(225deg); }
+
+    .assessment > summary {
+      padding: .9rem clamp(1rem, 3vw, 1.5rem);
+      border-radius: inherit;
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 1.13rem;
+    }
+
+    .assessment-content { padding: 0 clamp(1rem, 3vw, 1.5rem) clamp(1rem, 3vw, 1.5rem); }
+    .assessment-content h2 { margin: .4rem 0 .55rem; }
+    .assessment-content p { color: var(--muted); line-height: 1.55; }
+    .assessment-options { display: grid; gap: .55rem; margin-top: .95rem; }
+
+    .assessment-option {
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: #0b162c;
+    }
+
+    .assessment-option[open] { border-color: #527d92; }
+    .assessment-option summary { padding: .45rem .85rem; border-radius: inherit; font-weight: 700; }
+
+    .assessment-letter {
+      display: grid;
+      place-items: center;
+      width: 1.85rem;
+      height: 1.85rem;
+      border-radius: .4rem;
+      background: #19334c;
+      color: var(--cyan);
+      font-size: .85rem;
+      font-weight: 800;
+    }
+
+    .assessment-finding { padding: .1rem .85rem .85rem; }
+    .assessment-finding strong { color: #f3f8ff; font-variant-numeric: tabular-nums; }
+
     @media (min-width: 53rem) {
       .vitals { grid-template-columns: repeat(6, minmax(0, 1fr)); }
       .history { display: grid; grid-template-columns: 9rem 1fr 1.2fr; align-items: start; gap: 1rem; }
@@ -278,6 +342,36 @@
             <div class="readout consciousness"><dt>GCS</dt><dd><span class="value">9/15</span><span class="unit">E2 V2 M5</span></dd></div>
           </dl>
         </section>
+
+        <details class="panel assessment">
+          <summary>Assess patient</summary>
+          <div class="assessment-content">
+            <h2>Bedside assessment</h2>
+            <p>Which assessment would you choose first, and why?</p>
+            <div class="assessment-options">
+              <details class="assessment-option" name="case-01-abcde">
+                <summary><span class="assessment-letter" aria-hidden="true">A</span> Airway</summary>
+                <p class="assessment-finding">What would you check to assess airway patency in this patient?</p>
+              </details>
+              <details class="assessment-option" name="case-01-abcde">
+                <summary><span class="assessment-letter" aria-hidden="true">B</span> Breathing</summary>
+                <p class="assessment-finding">At presentation, respiratory rate was <strong>28 breaths/min</strong> and SpO<sub>2</sub> was <strong>88% on room air</strong>.</p>
+              </details>
+              <details class="assessment-option" name="case-01-abcde">
+                <summary><span class="assessment-letter" aria-hidden="true">C</span> Circulation</summary>
+                <p class="assessment-finding">At presentation, pulse was <strong>48 beats/min</strong> and blood pressure was <strong>86/54 mmHg</strong>. The ECG shows <strong>sinus bradycardia</strong>.</p>
+              </details>
+              <details class="assessment-option" name="case-01-abcde">
+                <summary><span class="assessment-letter" aria-hidden="true">D</span> Disability</summary>
+                <p class="assessment-finding">He has altered sensorium. His GCS is <strong>9/15 (E2 V2 M5)</strong>.</p>
+              </details>
+              <details class="assessment-option" name="case-01-abcde">
+                <summary><span class="assessment-letter" aria-hidden="true">E</span> Exposure</summary>
+                <p class="assessment-finding">Temperature is <strong>36.4 °C</strong>. What else would you look for on examination?</p>
+              </details>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
   </main>
