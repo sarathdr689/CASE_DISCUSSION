@@ -143,28 +143,89 @@
     .history p { color: var(--muted); line-height: 1.65; }
     .history p + p { margin-top: .8rem; }
 
+    .monitor {
+      --ecg: #75ff9e;
+      padding: clamp(.75rem, 2.6vw, 1.5rem);
+      background: #0a1425;
+    }
+
+    .monitor-header, .strip-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem 1rem;
+    }
+
+    .monitor-header { margin-bottom: .8rem; }
+    .monitor-header h2 { margin: 0; }
+
+    .monitor-control {
+      min-height: 2.75rem;
+      padding: .45rem .85rem;
+      border: 1px solid #526987;
+      border-radius: .55rem;
+      background: #14223b;
+      color: inherit;
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .monitor-control:hover { border-color: var(--cyan); }
+
+    .ecg-monitor {
+      min-width: 0;
+      padding: .75rem;
+      border: 1px solid #2d5245;
+      border-radius: .8rem;
+      background: #071411;
+      color: var(--ecg);
+    }
+
+    .strip-header { padding: .25rem .15rem .6rem; }
+    .strip-header h3 { margin: 0; font-size: .95rem; }
+    .strip-header p { color: #aacdbb; font-size: .8rem; }
+
+    .ecg {
+      display: block;
+      width: 100%;
+      height: clamp(7rem, 18vw, 11rem);
+      border-radius: .35rem;
+      background: #050e0c;
+    }
+
     .vitals {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: .65rem;
     }
 
-    .vitals div {
+    .monitor-readouts { margin-top: .65rem; }
+
+    .readout {
       min-width: 0;
       padding: clamp(.65rem, 2vw, .85rem);
       border: 1px solid var(--line);
       border-radius: .65rem;
-      background: #0b162c;
+      background: #0d192c;
     }
 
     .vitals dt { color: var(--muted); font-size: .84rem; line-height: 1.3; }
-    .vitals dd { margin-top: .25rem; color: var(--cyan); font-variant-numeric: tabular-nums; }
-    .value { font-size: clamp(1.3rem, 3.2vw, 1.8rem); font-weight: 770; line-height: 1.15; }
+    .vitals dd { margin-top: .25rem; color: var(--reading, var(--cyan)); font-variant-numeric: tabular-nums; }
+    .value { font-size: clamp(1.55rem, 4vw, 2.5rem); font-weight: 790; line-height: 1.12; }
     .unit { display: block; margin-top: .15rem; color: var(--muted); font-size: .78rem; }
+    .heart-rate { --reading: var(--ecg); }
+    .saturation { --reading: #73ddff; }
+    .respiration { --reading: #ffdf86; }
+    .pressure { --reading: #ffb2cf; }
+    .temperature, .consciousness { --reading: #eef4fc; }
 
     @media (min-width: 53rem) {
-      .clinical-layout { grid-template-columns: 1fr 1.4fr; align-items: start; }
-      .vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .vitals { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .history { display: grid; grid-template-columns: 9rem 1fr 1.2fr; align-items: start; gap: 1rem; }
+      .history h2, .history p + p { margin: 0; }
     }
 
     @media (max-width: 28rem) {
@@ -196,15 +257,25 @@
           <p>He was last known to be normal 3 hours ago and was found on his bedroom floor. No ingestion was witnessed and no container was found.</p>
         </section>
 
-        <section class="panel" aria-labelledby="vitals-title">
-          <h2 id="vitals-title">Initial vitals</h2>
-          <dl class="vitals">
-            <div><dt>Heart rate</dt><dd><span class="value">48</span><span class="unit">beats/min</span></dd></div>
-            <div><dt>Blood pressure</dt><dd><span class="value">86/54</span><span class="unit">mmHg</span></dd></div>
-            <div><dt>Respiratory rate</dt><dd><span class="value">28</span><span class="unit">breaths/min</span></dd></div>
-            <div><dt>SpO<sub>2</sub></dt><dd><span class="value">88%</span><span class="unit">room air</span></dd></div>
-            <div><dt>Temperature</dt><dd><span class="value">36.4</span><span class="unit">&deg;C</span></dd></div>
-            <div><dt>GCS</dt><dd><span class="value">9/15</span><span class="unit">E2 V2 M5</span></dd></div>
+        <section class="panel monitor" aria-labelledby="vitals-title">
+          <div class="monitor-header">
+            <h2 id="vitals-title">ICU monitor</h2>
+            <button class="monitor-control" id="monitor-control" type="button">Freeze monitor</button>
+          </div>
+          <div class="ecg-monitor">
+            <div class="strip-header">
+              <h3>Sinus bradycardia</h3>
+              <p>Simulated ECG &middot; Lead II</p>
+            </div>
+            <canvas class="ecg" id="ecg" role="img" aria-label="Lead II strip with a P wave before each narrow QRS complex and a following T wave."></canvas>
+          </div>
+          <dl class="vitals monitor-readouts" aria-label="Vital signs">
+            <div class="readout heart-rate"><dt>Heart rate</dt><dd><span class="value" id="heart-rate">48</span><span class="unit">beats/min</span></dd></div>
+            <div class="readout saturation"><dt>SpO<sub>2</sub></dt><dd><span class="value" id="oxygen-saturation">88%</span><span class="unit">room air</span></dd></div>
+            <div class="readout respiration"><dt>Respiratory rate</dt><dd><span class="value" id="respiratory-rate">28</span><span class="unit">breaths/min</span></dd></div>
+            <div class="readout pressure"><dt>Blood pressure</dt><dd><span class="value">86/54</span><span class="unit">mmHg</span></dd></div>
+            <div class="readout temperature"><dt>Temperature</dt><dd><span class="value">36.4</span><span class="unit">&deg;C</span></dd></div>
+            <div class="readout consciousness"><dt>GCS</dt><dd><span class="value">9/15</span><span class="unit">E2 V2 M5</span></dd></div>
           </dl>
         </section>
       </div>
@@ -217,12 +288,140 @@
     );
     let activeScreen;
 
+    const canvas = document.querySelector('#ecg');
+    const ecg = canvas.getContext('2d');
+    const monitorControl = document.querySelector('#monitor-control');
+    const heartRate = document.querySelector('#heart-rate');
+    const respiratoryRate = document.querySelector('#respiratory-rate');
+    const oxygenSaturation = document.querySelector('#oxygen-saturation');
+    const rhythm = [];
+    let rhythmDuration = 0;
+    for (const rate of [48, 47, 45, 43, 41, 40, 42, 44, 47, 50, 49, 48]) {
+      const duration = 60 / rate;
+      rhythm.push({ rate, start: rhythmDuration, duration });
+      rhythmDuration += duration;
+    }
+
+    const breathing = [28, 29, 31, 33, 35, 34, 32, 30];
+    const saturation = [88, 87, 85, 83, 81, 80, 82, 84, 86, 89];
+    const waveDuration = .64;
+    const ecgSamples = Array.from({ length: 161 }, (_, index) => {
+      const time = index * waveDuration / 160;
+      const wave = (center, spread, amplitude) => {
+        const offset = (time - center) / spread;
+        return amplitude * Math.exp(-(offset ** 2));
+      };
+      const voltage = wave(.125, .034, .16) + wave(.251, .011, -.14)
+        + wave(.279, .012, 1.05) + wave(.306, .013, -.24) + wave(.48, .063, .31);
+      return { time, voltage };
+    });
+
+    let ecgWidth = 0;
+    let ecgHeight = 0;
+    let elapsed = 0;
+    let frame = null;
+    let previousFrame = null;
+    let frozen = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function renderMonitor() {
+      const cycleTime = elapsed % rhythmDuration;
+      const beat = rhythm.find(({ start, duration }) => cycleTime < start + duration);
+      const readings = [
+        [heartRate, String(beat.rate)],
+        [respiratoryRate, String(breathing[Math.floor(elapsed / 2.8) % breathing.length])],
+        [oxygenSaturation, `${saturation[Math.floor(elapsed / 2.4) % saturation.length]}%`]
+      ];
+      for (const [element, reading] of readings) {
+        if (element.textContent !== reading) element.textContent = reading;
+      }
+
+      if (!ecg || !ecgWidth) return;
+      const speed = ecgWidth < 400 ? 64 : 92;
+      const baseline = ecgHeight * .63;
+      const gain = ecgHeight * .47;
+      const startTime = elapsed - ecgWidth / speed;
+      ecg.clearRect(0, 0, ecgWidth, ecgHeight);
+
+      ecg.lineWidth = 1;
+      for (const [timeStep, voltageStep, color] of [[.04, .1, '#10251d'], [.2, .5, '#224637']]) {
+        ecg.beginPath();
+        for (let x = 0; x < ecgWidth; x += timeStep * speed) {
+          ecg.moveTo(x, 0);
+          ecg.lineTo(x, ecgHeight);
+        }
+        for (let y = baseline % (voltageStep * gain); y < ecgHeight; y += voltageStep * gain) {
+          ecg.moveTo(0, y);
+          ecg.lineTo(ecgWidth, y);
+        }
+        ecg.strokeStyle = color;
+        ecg.stroke();
+      }
+
+      ecg.beginPath();
+      for (let cycleStart = Math.floor(startTime / rhythmDuration) * rhythmDuration;
+        cycleStart <= elapsed; cycleStart += rhythmDuration) {
+        for (const { start, duration } of rhythm) {
+          const time = cycleStart + start;
+          if (time + duration < startTime || time > elapsed) continue;
+          const x = (time - startTime) * speed;
+          ecg.moveTo(x, baseline);
+          for (const sample of ecgSamples) {
+            ecg.lineTo(x + sample.time * speed, baseline - sample.voltage * gain);
+          }
+          ecg.lineTo(x + duration * speed, baseline);
+        }
+      }
+      ecg.strokeStyle = '#75ff9e';
+      ecg.lineWidth = 1.8;
+      ecg.lineJoin = 'round';
+      ecg.stroke();
+    }
+
+    function animateMonitor(timestamp) {
+      if (previousFrame !== null) elapsed += (timestamp - previousFrame) / 1000;
+      previousFrame = timestamp;
+      renderMonitor();
+      frame = requestAnimationFrame(animateMonitor);
+    }
+
+    function syncMonitor() {
+      monitorControl.textContent = frozen ? 'Resume monitor' : 'Freeze monitor';
+      const running = activeScreen?.id === 'case-01' && !frozen && !document.hidden;
+      if (running && frame === null) frame = requestAnimationFrame(animateMonitor);
+      if (!running && frame !== null) {
+        cancelAnimationFrame(frame);
+        frame = null;
+        previousFrame = null;
+      }
+    }
+
+    monitorControl.addEventListener('click', () => {
+      frozen = !frozen;
+      syncMonitor();
+    });
+    document.addEventListener('visibilitychange', syncMonitor);
+
+    if (ecg) {
+      new ResizeObserver(([entry]) => {
+        const { width, height } = entry.contentRect;
+        if (!width || !height) return;
+        ecgWidth = width;
+        ecgHeight = height;
+        const scale = window.devicePixelRatio || 1;
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+        ecg.setTransform(scale, 0, 0, scale, 0, 0);
+        renderMonitor();
+      }).observe(canvas);
+    }
+
     function showScreen(moveFocus) {
       const screen = screens.get(location.hash.slice(1)) || screens.get('home');
       if (screen === activeScreen) return;
 
       for (const section of screens.values()) section.hidden = section !== screen;
       activeScreen = screen;
+      syncMonitor();
       document.title = screen.id === 'home'
         ? 'Case Discussion'
         : `${screen.querySelector('h1').textContent} | Case Discussion`;
