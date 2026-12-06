@@ -137,7 +137,6 @@
     }
 
     .case-link:hover { border-color: var(--cyan); background: #142b43; }
-    .clinical-layout { display: grid; gap: 1rem; }
     .panel { min-width: 0; padding: clamp(1.05rem, 3vw, 1.75rem); }
     .panel h2 { margin-bottom: 1.1rem; font-size: 1.25rem; }
 
@@ -220,11 +219,7 @@
     .pressure { --reading: #ffb2cf; }
     .temperature, .consciousness { --reading: #eef4fc; }
 
-    .assessment { padding: 0; }
-    .assessment > summary .question-count {
-      display: block;
-      margin-bottom: .35rem;
-    }
+    .assessment { display: grid; gap: .65rem; }
     .approach-answer { padding: .2rem .85rem .85rem; }
     .case-findings { margin-top: .8rem; }
     .case-findings > summary { padding: .25rem .2rem; color: var(--cyan); font-weight: 700; }
@@ -251,19 +246,8 @@
       content: "";
     }
 
-    .assessment details[open] > summary::after,
-    .assessment[open] > summary::after { transform: translateY(.1rem) rotate(225deg); }
+    .assessment details[open] > summary::after { transform: translateY(.1rem) rotate(225deg); }
 
-    .assessment > summary {
-      padding: .9rem clamp(1rem, 3vw, 1.5rem);
-      border-radius: inherit;
-      color: var(--cyan);
-      font-weight: 800;
-      font-size: 1.13rem;
-    }
-
-    .assessment-content { padding: 0 clamp(1rem, 3vw, 1.5rem) clamp(1rem, 3vw, 1.5rem); }
-    .assessment-content p { color: var(--muted); line-height: 1.55; }
     .assessment-options { display: grid; gap: .55rem; margin-top: .95rem; }
 
     .assessment-option {
@@ -375,35 +359,56 @@
       cursor: pointer;
     }
 
-    .question-answer {
-      padding: 1rem;
-      border: 1px solid var(--line);
-      border-left: .2rem solid var(--cyan);
-      border-radius: .55rem;
-      background: #0b162c;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-
-    .question-answer strong { color: #f3f8ff; }
-    .question-answer p + p { margin-top: .65rem; }
-    .question-answer ul { margin: 0; padding-inline-start: 1.2rem; }
-    .question-answer li + li { margin-top: .35rem; }
-
     .question-link:hover { color: #b0f7ff; }
-    .question-link small {
-      display: block;
-      margin-top: .8rem;
-      font-size: .85rem;
-      font-weight: 700;
-      letter-spacing: normal;
+
+    body:has(.answer-screen[open]) { overflow: hidden; }
+    .answer-screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: clamp(1rem, 5vw, 4rem);
+      border: 0;
+      background: radial-gradient(ellipse at 90% 0%, #16304a, #080f24 66%);
+      color: #f3f8ff;
+      overflow-y: auto;
     }
+
+    .answer-content { width: min(100%, 49rem); margin-inline: auto; }
+    .answer-back {
+      margin-bottom: clamp(1.25rem, 5vh, 2.75rem);
+      font-family: inherit;
+    }
+
+    .answer-title {
+      margin: .55rem 0 clamp(1.25rem, 4vh, 2rem);
+      font-size: clamp(1.8rem, 5vw, 3.5rem);
+      letter-spacing: -.04em;
+    }
+
+    .answer-body {
+      display: grid;
+      gap: .8rem;
+      color: var(--muted);
+      font-size: clamp(1rem, 2.4vw, 1.25rem);
+      line-height: 1.52;
+    }
+
+    .answer-body > p, .answer-body > ul { padding: .9rem 1rem; }
+    .answer-body > ul { margin: 0; padding-inline-start: 2.15rem; }
+    .answer-body li + li { margin-top: .55rem; }
+    .answer-body strong { color: #f3f8ff; }
+    .answer-body .assessment-option > summary { color: var(--cyan); }
 
     .discussion .vitals { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
 
     @media (min-width: 53rem) {
       .history { grid-template-columns: 9rem 1fr; }
       .discussion-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+      .discussion-layout .history { grid-column: 1 / -1; }
     }
 
     main:has(.lineup:not([hidden])) { width: 100%; padding: 0; }
@@ -803,13 +808,21 @@
       <a class="case-link" href="#case-01" data-route>CASE 01 <span class="arrow" aria-hidden="true">&rarr;</span></a>
     </section>
 
-    <section class="screen" id="case-01" aria-labelledby="case-title" hidden>
+    <section class="screen discussion" id="case-01" aria-labelledby="case-title" hidden>
       <a class="back" href="#cases" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to cases</a>
       <h1 class="screen-title" id="case-title" tabindex="-1">CASE 01</h1>
-      <div class="clinical-layout">
+      <div class="discussion-layout">
         <section class="panel history" aria-labelledby="history-title">
           <h2 id="history-title">Initial history</h2>
           <p>A 35-year-old previously healthy male is brought to the emergency department by his relatives with altered sensorium and two episodes of vomiting. He was found lying on the floor in his bedroom. He was last seen well three hours prior to presentation.</p>
+        </section>
+
+        <section class="panel question-panel" aria-labelledby="first-question-title">
+          <p class="question-count" id="first-question-count"></p>
+          <h2 id="first-question-title"><button class="question-link" id="first-question" type="button" aria-haspopup="dialog">How will you proceed?</button></h2>
+          <nav class="case-navigation" aria-label="Case discussion">
+            <a class="action" href="#question-2" data-route>NEXT <span aria-hidden="true">&rarr;</span></a>
+          </nav>
         </section>
 
         <div id="bedside-monitor">
@@ -835,55 +848,6 @@
             </dl>
           </section>
         </div>
-
-        <details class="panel assessment" id="first-question">
-          <summary><span><small class="question-count">Question 1 of 5</small>How will you proceed?</span></summary>
-          <div class="assessment-content">
-            <div class="assessment-options">
-              <details class="assessment-option" id="approach-abc">
-                <summary>ABC</summary>
-                <div class="approach-answer">
-                  <p><strong>Airway, breathing, circulation.</strong> Start with ABC in this patient, who has a pulse. Address life-threatening problems as you assess each step.</p>
-                  <details class="case-findings">
-                    <summary>Case examination findings</summary>
-                    <div class="assessment-options">
-                      <details class="assessment-option">
-                        <summary><span class="assessment-letter" aria-hidden="true">A</span> Airway</summary>
-                        <p class="assessment-finding">Gurgling, copious oral secretions and weak cough.</p>
-      
-                  </details>
-                        <details class="assessment-option">
-                          <summary><span class="assessment-letter" aria-hidden="true">B</span> Breathing</summary>
-                          <p class="assessment-finding">Bilateral chest expansion, increased work of breathing, bilateral diffuse rhonchi and coarse crepitations.</p>
-                        </details>
-                        <details class="assessment-option">
-                          <summary><span class="assessment-letter" aria-hidden="true">C</span> Circulation</summary>
-                          <p class="assessment-finding">Weak peripheral pulses, capillary refill 4 sec and a slow pulse.</p>
-                        </details>
-                        <details class="assessment-option">
-                          <summary><span class="assessment-letter" aria-hidden="true">D</span> Disability</summary>
-                          <p class="assessment-finding">GCS E2V2M5, bilateral 2 mm reactive pupils, glucose 112 mg/dL and no obvious lateralizing signs.</p>
-                        </details>
-                        <details class="assessment-option">
-                          <summary><span class="assessment-letter" aria-hidden="true">E</span> Exposure</summary>
-                          <p class="assessment-finding">Profuse sweating, generalized muscle fasciculations and no external trauma.</p>
-                        </details>
-                      </div>
-                  </details>
-                </div>
-              </details>
-              <details class="assessment-option" id="approach-cab">
-                <summary>CAB</summary>
-                <div class="approach-answer">
-                  <p><strong>Chest compressions, airway, breathing.</strong> In cardiac arrest, begin chest compressions first and follow the cardiac arrest resuscitation sequence.</p>
-                </div>
-              </details>
-            </div>
-          </div>
-        </details>
-        <nav class="case-navigation" aria-label="Case discussion">
-          <a class="action" href="#question-2" data-route>NEXT <span aria-hidden="true">&rarr;</span></a>
-        </nav>
       </div>
     </section>
     <section class="screen discussion" id="discussion" aria-labelledby="discussion-title" hidden>
@@ -892,7 +856,6 @@
         <section class="panel question-panel" aria-labelledby="question-text">
           <p class="question-count" id="question-count"></p>
           <h2 id="question-text" tabindex="-1"></h2>
-          <div class="question-answer" id="question-answer" hidden></div>
           <nav class="case-navigation" aria-label="Discussion questions">
             <a class="action secondary" id="previous-question" href="#case-01" data-route>PREVIOUS</a>
             <a class="action" id="next-question" href="#question-2" data-route>NEXT <span aria-hidden="true">&rarr;</span></a>
@@ -902,8 +865,61 @@
       </div>
     </section>
 
+    <dialog class="answer-screen" id="answer-screen" aria-labelledby="answer-title">
+      <div class="answer-content">
+        <form method="dialog">
+          <button class="action secondary answer-back" id="answer-back" autofocus><span aria-hidden="true">&larr;</span> BACK</button>
+        </form>
+        <p class="question-count" id="answer-count"></p>
+        <h2 class="answer-title" id="answer-title"></h2>
+        <div class="answer-body" id="answer-body"></div>
+      </div>
+    </dialog>
+
+    <template id="answer-approach">
+      <div class="assessment">
+        <details class="assessment-option" id="approach-abc">
+          <summary>ABC</summary>
+          <div class="approach-answer">
+            <p><strong>Airway, breathing, circulation.</strong> Start with ABC in this patient, who has a pulse. Address life-threatening problems as you assess each step.</p>
+            <details class="case-findings">
+              <summary>Case examination findings</summary>
+              <div class="assessment-options">
+                <details class="assessment-option">
+                  <summary><span class="assessment-letter" aria-hidden="true">A</span> Airway</summary>
+                  <p class="assessment-finding">Gurgling, copious oral secretions and weak cough.</p>
+                </details>
+                <details class="assessment-option">
+                  <summary><span class="assessment-letter" aria-hidden="true">B</span> Breathing</summary>
+                  <p class="assessment-finding">Bilateral chest expansion, increased work of breathing, bilateral diffuse rhonchi and coarse crepitations.</p>
+                </details>
+                <details class="assessment-option">
+                  <summary><span class="assessment-letter" aria-hidden="true">C</span> Circulation</summary>
+                  <p class="assessment-finding">Weak peripheral pulses, capillary refill 4 sec and a slow pulse.</p>
+                </details>
+                <details class="assessment-option">
+                  <summary><span class="assessment-letter" aria-hidden="true">D</span> Disability</summary>
+                  <p class="assessment-finding">GCS E2V2M5, bilateral 2 mm reactive pupils, glucose 112 mg/dL and no obvious lateralizing signs.</p>
+                </details>
+                <details class="assessment-option">
+                  <summary><span class="assessment-letter" aria-hidden="true">E</span> Exposure</summary>
+                  <p class="assessment-finding">Profuse sweating, generalized muscle fasciculations and no external trauma.</p>
+                </details>
+              </div>
+            </details>
+          </div>
+        </details>
+        <details class="assessment-option" id="approach-cab">
+          <summary>CAB</summary>
+          <div class="approach-answer">
+            <p><strong>Chest compressions, airway, breathing.</strong> In cardiac arrest, begin chest compressions first and follow the cardiac arrest resuscitation sequence.</p>
+          </div>
+        </details>
+      </div>
+    </template>
+
     <template id="answer-investigations">
-      <ul>
+      <ul class="panel">
         <li>Pulse oximetry (SpO<sub>2</sub>)</li>
         <li>Continuous ECG monitoring</li>
         <li>Capillary blood glucose monitoring</li>
@@ -912,13 +928,19 @@
     </template>
 
     <template id="answer-oxygen">
-      <p><strong>Give supplemental oxygen for this patient’s hypoxaemia.</strong> His initial SpO<sub>2</sub> was 88% on room air. The ISCCM statement recommends oxygen in critically ill poisoned patients with SpO<sub>2</sub> ≤92%. Reassess oxygenation and use the clinical findings and ABG to guide therapy.</p>
-      <p>Consider the suspected agent. Unnecessary oxygen can be harmful in paraquat poisoning.</p>
+      <p class="panel"><strong>Give oxygen for hypoxaemia.</strong> His SpO<sub>2</sub> was 88% on room air. ISCCM recommends oxygen for critically ill poisoned patients with SpO<sub>2</sub> ≤92%. Reassess clinically and use ABG to guide therapy.</p>
+      <p class="panel">Avoid unnecessary oxygen in suspected paraquat poisoning.</p>
     </template>
 
     <template id="answer-lavage">
-      <p><strong>Avoid routine gastric lavage.</strong> ISCCM reserves consideration for selected patients seen within one hour of ingesting a potentially lethal dose, after weighing the risks and benefits.</p>
-      <p>Here the agent and time of any ingestion are unknown. Last seen well is a separate time point. Vomiting, impaired consciousness and copious secretions increase aspiration risk. Prioritise stabilisation and assess airway protection on its own clinical merits.</p>
+      <p class="panel"><strong>Avoid routine gastric lavage.</strong> Consider it only in selected patients within one hour of a potentially lethal ingestion, after weighing benefit against risk.</p>
+      <p class="panel"><strong>In this case:</strong> The agent and time of ingestion are unknown. Vomiting and impaired consciousness increase aspiration risk.</p>
+    </template>
+
+    <template id="answer-charcoal">
+      <p class="panel"><strong>Single-dose activated charcoal:</strong> For a toxic dose of a substance that binds to charcoal, benefit is greatest within one hour. Consider later use selectively, such as with sustained-release products.</p>
+      <p class="panel"><strong>Multiple-dose activated charcoal (MDAC):</strong> In selected severe poisonings, repeated doses can reduce ongoing absorption or enhance elimination.</p>
+      <p class="panel"><strong>In this case:</strong> Vomiting and impaired consciousness raise aspiration risk. Withhold charcoal while the airway is unprotected.</p>
     </template>
 
     <section class="lineup" id="toxidromes" aria-labelledby="lineup-title" hidden>
@@ -952,15 +974,19 @@
       Array.from(document.querySelectorAll('main > section'), screen => [screen.id, screen])
     );
     const questions = [
-      { text: 'How will you proceed?' },
+      { text: 'How will you proceed?', answer: '#answer-approach' },
       { text: 'What initial investigations should be performed?', answer: '#answer-investigations' },
       { text: 'Would you administer oxygen?', answer: '#answer-oxygen' },
       { text: 'How would you approach the differential diagnosis in poisoning?', destination: '#toxidromes' },
-      { text: 'What is the role of gastric lavage?', answer: '#answer-lavage' }
+      { text: 'What is the role of gastric lavage?', answer: '#answer-lavage' },
+      { text: 'What is the role of activated charcoal and MDAC?', answer: '#answer-charcoal' }
     ];
     const toxidromeQuestion = 4;
     const questionText = document.querySelector('#question-text');
-    const questionAnswer = document.querySelector('#question-answer');
+    const answerScreen = document.querySelector('#answer-screen');
+    const answerTitle = document.querySelector('#answer-title');
+    const answerCount = document.querySelector('#answer-count');
+    const answerBody = document.querySelector('#answer-body');
     const questionCount = document.querySelector('#question-count');
     const previousQuestion = document.querySelector('#previous-question');
     const nextQuestion = document.querySelector('#next-question');
@@ -1387,35 +1413,36 @@
       showCharacter(next, activeCharacter < 0);
     });
 
-    function renderQuestion(number) {
-      const { text, answer, destination } = questions[number - 1];
-      questionCount.textContent = `Question ${number} of ${questions.length}`;
-      questionAnswer.hidden = true;
-      questionAnswer.replaceChildren();
+    function questionLabel(number) {
+      return `Question ${number} of ${questions.length}`;
+    }
 
+    function openAnswer(number) {
+      const { text, answer } = questions[number - 1];
+      answerTitle.textContent = text;
+      answerCount.textContent = questionLabel(number);
+      answerBody.replaceChildren(document.querySelector(answer).content.cloneNode(true));
+      answerScreen.showModal();
+      answerScreen.scrollTop = 0;
+    }
+
+    document.querySelector('#first-question-count').textContent = questionLabel(1);
+    document.querySelector('#first-question').addEventListener('click', () => openAnswer(1));
+
+    function renderQuestion(number) {
+      const { text, destination } = questions[number - 1];
+      questionCount.textContent = questionLabel(number);
       const prompt = document.createElement(destination ? 'a' : 'button');
       prompt.className = 'question-link';
       prompt.textContent = text;
-      const instruction = document.createElement('small');
-      instruction.textContent = destination
-        ? 'Open the toxidrome lineup after the candidate answers →'
-        : 'Reveal after the candidate answers';
-      prompt.append(instruction);
 
       if (destination) {
         prompt.href = destination;
         prompt.dataset.route = '';
       } else {
         prompt.type = 'button';
-        prompt.setAttribute('aria-expanded', 'false');
-        prompt.setAttribute('aria-controls', questionAnswer.id);
-        questionAnswer.append(document.querySelector(answer).content.cloneNode(true));
-        prompt.addEventListener('click', () => {
-          const opening = questionAnswer.hidden;
-          questionAnswer.hidden = !opening;
-          prompt.setAttribute('aria-expanded', String(opening));
-          instruction.textContent = opening ? 'Hide discussion points' : 'Reveal after the candidate answers';
-        });
+        prompt.setAttribute('aria-haspopup', 'dialog');
+        prompt.addEventListener('click', () => openAnswer(number));
       }
       questionText.replaceChildren(prompt);
 
@@ -1433,17 +1460,15 @@
         || screens.get('home');
       const route = number ? requested : screen.id;
       if (route === activeRoute) return;
+      if (answerScreen.open) answerScreen.close();
 
       for (const section of screens.values()) section.hidden = section !== screen;
       activeRoute = route;
       if (number) {
         if (monitor.parentElement !== discussionMonitor) discussionMonitor.append(monitor);
         renderQuestion(number);
-      } else if (route === 'case-01') {
-        if (monitor.parentElement !== bedsideMonitor) bedsideMonitor.append(monitor);
-        const firstQuestion = document.querySelector('#first-question');
-        firstQuestion.open = false;
-        firstQuestion.querySelectorAll('details[open]').forEach(detail => { detail.open = false; });
+      } else if (route === 'case-01' && monitor.parentElement !== bedsideMonitor) {
+        bedsideMonitor.append(monitor);
       }
       if (route === 'toxidromes') resetLineup();
       syncMonitor();
