@@ -221,6 +221,13 @@
     .temperature, .consciousness { --reading: #eef4fc; }
 
     .assessment { padding: 0; }
+    .assessment > summary .question-count {
+      display: block;
+      margin-bottom: .35rem;
+    }
+    .approach-answer { padding: .2rem .85rem .85rem; }
+    .case-findings { margin-top: .8rem; }
+    .case-findings > summary { padding: .25rem .2rem; color: var(--cyan); font-weight: 700; }
 
     .assessment summary {
       display: flex;
@@ -356,6 +363,32 @@
       text-decoration-color: #67edff88;
       text-underline-offset: .15em;
     }
+
+    button.question-link {
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      text-align: start;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .question-answer {
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-left: .2rem solid var(--cyan);
+      border-radius: .55rem;
+      background: #0b162c;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .question-answer strong { color: #f3f8ff; }
+    .question-answer p + p { margin-top: .65rem; }
+    .question-answer ul { margin: 0; padding-inline-start: 1.2rem; }
+    .question-answer li + li { margin-top: .35rem; }
 
     .question-link:hover { color: #b0f7ff; }
     .question-link small {
@@ -803,35 +836,53 @@
           </section>
         </div>
 
-        <details class="panel assessment">
-          <summary>How will you assess the patient?</summary>
+        <details class="panel assessment" id="first-question">
+          <summary><span><small class="question-count">Question 1 of 5</small>How will you proceed?</span></summary>
           <div class="assessment-content">
             <div class="assessment-options">
-              <details class="assessment-option">
-                <summary><span class="assessment-letter" aria-hidden="true">A</span> Airway</summary>
-                <p class="assessment-finding">Gurgling, copious oral secretions and weak cough.</p>
+              <details class="assessment-option" id="approach-abc">
+                <summary>ABC</summary>
+                <div class="approach-answer">
+                  <p><strong>Airway, breathing, circulation.</strong> Start with ABC in this patient, who has a pulse. Address life-threatening problems as you assess each step.</p>
+                  <details class="case-findings">
+                    <summary>Case examination findings</summary>
+                    <div class="assessment-options">
+                      <details class="assessment-option">
+                        <summary><span class="assessment-letter" aria-hidden="true">A</span> Airway</summary>
+                        <p class="assessment-finding">Gurgling, copious oral secretions and weak cough.</p>
+      
+                  </details>
+                        <details class="assessment-option">
+                          <summary><span class="assessment-letter" aria-hidden="true">B</span> Breathing</summary>
+                          <p class="assessment-finding">Bilateral chest expansion, increased work of breathing, bilateral diffuse rhonchi and coarse crepitations.</p>
+                        </details>
+                        <details class="assessment-option">
+                          <summary><span class="assessment-letter" aria-hidden="true">C</span> Circulation</summary>
+                          <p class="assessment-finding">Weak peripheral pulses, capillary refill 4 sec and a slow pulse.</p>
+                        </details>
+                        <details class="assessment-option">
+                          <summary><span class="assessment-letter" aria-hidden="true">D</span> Disability</summary>
+                          <p class="assessment-finding">GCS E2V2M5, bilateral 2 mm reactive pupils, glucose 112 mg/dL and no obvious lateralizing signs.</p>
+                        </details>
+                        <details class="assessment-option">
+                          <summary><span class="assessment-letter" aria-hidden="true">E</span> Exposure</summary>
+                          <p class="assessment-finding">Profuse sweating, generalized muscle fasciculations and no external trauma.</p>
+                        </details>
+                      </div>
+                  </details>
+                </div>
               </details>
-              <details class="assessment-option">
-                <summary><span class="assessment-letter" aria-hidden="true">B</span> Breathing</summary>
-                <p class="assessment-finding">Bilateral chest expansion, increased work of breathing, bilateral diffuse rhonchi and coarse crepitations.</p>
-              </details>
-              <details class="assessment-option">
-                <summary><span class="assessment-letter" aria-hidden="true">C</span> Circulation</summary>
-                <p class="assessment-finding">Weak peripheral pulses, capillary refill 4 sec and a slow pulse.</p>
-              </details>
-              <details class="assessment-option">
-                <summary><span class="assessment-letter" aria-hidden="true">D</span> Disability</summary>
-                <p class="assessment-finding">GCS E2V2M5, bilateral 2 mm reactive pupils, glucose 112 mg/dL and no obvious lateralizing signs.</p>
-              </details>
-              <details class="assessment-option">
-                <summary><span class="assessment-letter" aria-hidden="true">E</span> Exposure</summary>
-                <p class="assessment-finding">Profuse sweating, generalized muscle fasciculations and no external trauma.</p>
+              <details class="assessment-option" id="approach-cab">
+                <summary>CAB</summary>
+                <div class="approach-answer">
+                  <p><strong>Chest compressions, airway, breathing.</strong> In cardiac arrest, begin chest compressions first and follow the cardiac arrest resuscitation sequence.</p>
+                </div>
               </details>
             </div>
           </div>
         </details>
         <nav class="case-navigation" aria-label="Case discussion">
-          <a class="action" href="#question-1" data-route>NEXT <span aria-hidden="true">&rarr;</span></a>
+          <a class="action" href="#question-2" data-route>NEXT <span aria-hidden="true">&rarr;</span></a>
         </nav>
       </div>
     </section>
@@ -841,6 +892,7 @@
         <section class="panel question-panel" aria-labelledby="question-text">
           <p class="question-count" id="question-count"></p>
           <h2 id="question-text" tabindex="-1"></h2>
+          <div class="question-answer" id="question-answer" hidden></div>
           <nav class="case-navigation" aria-label="Discussion questions">
             <a class="action secondary" id="previous-question" href="#case-01" data-route>PREVIOUS</a>
             <a class="action" id="next-question" href="#question-2" data-route>NEXT <span aria-hidden="true">&rarr;</span></a>
@@ -850,10 +902,29 @@
       </div>
     </section>
 
+    <template id="answer-investigations">
+      <ul>
+        <li>Pulse oximetry (SpO<sub>2</sub>)</li>
+        <li>Continuous ECG monitoring</li>
+        <li>Capillary blood glucose monitoring</li>
+        <li>Arterial blood gas (ABG) analysis</li>
+      </ul>
+    </template>
+
+    <template id="answer-oxygen">
+      <p><strong>Give supplemental oxygen for this patient’s hypoxaemia.</strong> His initial SpO<sub>2</sub> was 88% on room air. The ISCCM statement recommends oxygen in critically ill poisoned patients with SpO<sub>2</sub> ≤92%. Reassess oxygenation and use the clinical findings and ABG to guide therapy.</p>
+      <p>Consider the suspected agent. Unnecessary oxygen can be harmful in paraquat poisoning.</p>
+    </template>
+
+    <template id="answer-lavage">
+      <p><strong>Avoid routine gastric lavage.</strong> ISCCM reserves consideration for selected patients seen within one hour of ingesting a potentially lethal dose, after weighing the risks and benefits.</p>
+      <p>Here the agent and time of any ingestion are unknown. Last seen well is a separate time point. Vomiting, impaired consciousness and copious secretions increase aspiration risk. Prioritise stabilisation and assess airway protection on its own clinical merits.</p>
+    </template>
+
     <section class="lineup" id="toxidromes" aria-labelledby="lineup-title" hidden>
       <div class="lineup-content">
         <header class="lineup-header">
-          <a class="back" id="lineup-back" href="#question-6" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to question</a>
+          <a class="back" href="#question-4" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to question</a>
           <button class="monitor-control" id="lineup-motion" type="button">Pause animation</button>
         </header>
         <h1 class="lineup-title" id="lineup-title" tabindex="-1">Toxidrome line-up</h1>
@@ -880,24 +951,16 @@
     const screens = new Map(
       Array.from(document.querySelectorAll('main > section'), screen => [screen.id, screen])
     );
-    const stageTwoQuestions = [
-      'What are the immediate threats to life, and how would you prioritise airway, breathing and circulation? What would change if he were pulseless?',
-      'What bedside tests and continuous monitoring would you start during resuscitation?',
-      'How would you decide whether to give oxygen and whether this patient needs airway protection?',
-      'How do you interpret the Lead II rhythm, and what does it mean in the context of his low blood pressure?'
+    const questions = [
+      { text: 'How will you proceed?' },
+      { text: 'What initial investigations should be performed?', answer: '#answer-investigations' },
+      { text: 'Would you administer oxygen?', answer: '#answer-oxygen' },
+      { text: 'How would you approach the differential diagnosis in poisoning?', destination: '#toxidromes' },
+      { text: 'What is the role of gastric lavage?', answer: '#answer-lavage' }
     ];
-    const toxidromePrompt = 'Which toxidrome best fits the bedside findings? Which alternative diagnoses would you still consider?';
-    const stageThreeQuestions = [
-      'What would you ask his relatives or other witnesses? How would you weigh clues from where he was found against the history and clinical findings?',
-      toxidromePrompt,
-      'Which additional investigations would you order now? Would a routine qualitative toxicology screen change your management?',
-      'Would you consider gastrointestinal decontamination here? How do the uncertain time and agent, vomiting, and airway status affect your decision?'
-    ];
-    const questions = [...stageTwoQuestions, ...stageThreeQuestions];
-    const stageTwoCount = stageTwoQuestions.length;
-    const toxidromeQuestion = questions.indexOf(toxidromePrompt) + 1;
-    document.querySelector('#lineup-back').href = `#question-${toxidromeQuestion}`;
+    const toxidromeQuestion = 4;
     const questionText = document.querySelector('#question-text');
+    const questionAnswer = document.querySelector('#question-answer');
     const questionCount = document.querySelector('#question-count');
     const previousQuestion = document.querySelector('#previous-question');
     const nextQuestion = document.querySelector('#next-question');
@@ -1301,7 +1364,7 @@
 
       characterCount.textContent = `${viewedCharacters.size} of ${cards.length}`;
       nextCharacter.setAttribute('aria-label', viewedCharacters.size === cards.length
-        ? 'Next, continue to investigations'
+        ? 'Next, continue to gastric lavage'
         : 'Next character');
       window.scrollTo(0, 0);
       if (moveFocus) examplesTitle.focus({ preventScroll: true });
@@ -1325,24 +1388,38 @@
     });
 
     function renderQuestion(number) {
-      const isStageTwo = number <= stageTwoCount;
-      const stage = isStageTwo ? 2 : 3;
-      const position = isStageTwo ? number : number - stageTwoCount;
-      const count = isStageTwo ? stageTwoCount : questions.length - stageTwoCount;
-      questionCount.textContent = `Stage ${stage} · Question ${position} of ${count}`;
-      questionText.textContent = questions[number - 1];
-      if (number === toxidromeQuestion) {
-        const link = document.createElement('a');
-        link.href = '#toxidromes';
-        link.dataset.route = '';
-        link.className = 'question-link';
-        link.textContent = questionText.textContent;
-        const label = document.createElement('small');
-        label.textContent = 'Open the toxidrome lineup after answering aloud →';
-        link.append(label);
-        questionText.replaceChildren(link);
+      const { text, answer, destination } = questions[number - 1];
+      questionCount.textContent = `Question ${number} of ${questions.length}`;
+      questionAnswer.hidden = true;
+      questionAnswer.replaceChildren();
+
+      const prompt = document.createElement(destination ? 'a' : 'button');
+      prompt.className = 'question-link';
+      prompt.textContent = text;
+      const instruction = document.createElement('small');
+      instruction.textContent = destination
+        ? 'Open the toxidrome lineup after the candidate answers →'
+        : 'Reveal after the candidate answers';
+      prompt.append(instruction);
+
+      if (destination) {
+        prompt.href = destination;
+        prompt.dataset.route = '';
+      } else {
+        prompt.type = 'button';
+        prompt.setAttribute('aria-expanded', 'false');
+        prompt.setAttribute('aria-controls', questionAnswer.id);
+        questionAnswer.append(document.querySelector(answer).content.cloneNode(true));
+        prompt.addEventListener('click', () => {
+          const opening = questionAnswer.hidden;
+          questionAnswer.hidden = !opening;
+          prompt.setAttribute('aria-expanded', String(opening));
+          instruction.textContent = opening ? 'Hide discussion points' : 'Reveal after the candidate answers';
+        });
       }
-      previousQuestion.href = number === 1 ? '#case-01' : `#question-${number - 1}`;
+      questionText.replaceChildren(prompt);
+
+      previousQuestion.href = number === 2 ? '#case-01' : `#question-${number - 1}`;
       nextQuestion.hidden = number === questions.length;
       nextQuestion.href = `#question-${number + 1}`;
     }
@@ -1350,8 +1427,9 @@
     function showScreen(moveFocus) {
       const requested = location.hash.slice(1);
       const requestedNumber = Number(/^question-([1-9]\d*)$/.exec(requested)?.[1]);
-      const number = requestedNumber <= questions.length ? requestedNumber : 0;
-      const screen = screens.get(number ? 'discussion' : requested === 'discussion' ? 'home' : requested)
+      const number = requestedNumber >= 2 && requestedNumber <= questions.length ? requestedNumber : 0;
+      const section = requested === 'question-1' ? 'case-01' : requested;
+      const screen = screens.get(number ? 'discussion' : section === 'discussion' ? 'home' : section)
         || screens.get('home');
       const route = number ? requested : screen.id;
       if (route === activeRoute) return;
@@ -1361,8 +1439,11 @@
       if (number) {
         if (monitor.parentElement !== discussionMonitor) discussionMonitor.append(monitor);
         renderQuestion(number);
-      } else if (route === 'case-01' && monitor.parentElement !== bedsideMonitor) {
-        bedsideMonitor.append(monitor);
+      } else if (route === 'case-01') {
+        if (monitor.parentElement !== bedsideMonitor) bedsideMonitor.append(monitor);
+        const firstQuestion = document.querySelector('#first-question');
+        firstQuestion.open = false;
+        firstQuestion.querySelectorAll('details[open]').forEach(detail => { detail.open = false; });
       }
       if (route === 'toxidromes') resetLineup();
       syncMonitor();
