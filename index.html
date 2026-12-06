@@ -790,7 +790,7 @@
                 <h3>Lead II</h3>
                 <p>Simulated ECG</p>
               </div>
-              <canvas class="ecg" id="ecg" role="img" aria-label="Simulated Lead II ECG waveform on a five-second strip with one-second markers"></canvas>
+              <canvas class="ecg" id="ecg" role="img" aria-label="Simulated Lead II ECG waveform on a three-second strip with one-second markers"></canvas>
             </div>
             <dl class="vitals monitor-readouts" aria-label="Vital signs">
               <div class="readout heart-rate"><dt>Heart rate</dt><dd><span class="value" id="heart-rate-value">48</span><span class="unit">beats/min</span></dd></div>
@@ -817,7 +817,7 @@
               </details>
               <details class="assessment-option">
                 <summary><span class="assessment-letter" aria-hidden="true">C</span> Circulation</summary>
-                <p class="assessment-finding">Weak peripheral pulses, capillary refill 4 sec and sinus bradycardia.</p>
+                <p class="assessment-finding">Weak peripheral pulses, capillary refill 4 sec and a slow pulse.</p>
               </details>
               <details class="assessment-option">
                 <summary><span class="assessment-letter" aria-hidden="true">D</span> Disability</summary>
@@ -853,7 +853,7 @@
     <section class="lineup" id="toxidromes" aria-labelledby="lineup-title" hidden>
       <div class="lineup-content">
         <header class="lineup-header">
-          <a class="back" href="#question-5" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to question</a>
+          <a class="back" id="lineup-back" href="#question-6" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to question</a>
           <button class="monitor-control" id="lineup-motion" type="button">Pause animation</button>
         </header>
         <h1 class="lineup-title" id="lineup-title" tabindex="-1">Toxidrome line-up</h1>
@@ -880,17 +880,23 @@
     const screens = new Map(
       Array.from(document.querySelectorAll('main > section'), screen => [screen.id, screen])
     );
-    const questions = [
-      'What are the immediate life-threatening problems in this patient?',
-      'What is your interpretation of the ECG?',
-      'What are your differential diagnoses based on the available clinical findings?',
-      'What additional history would you obtain to establish the underlying aetiology?',
-      'Can you identify a clinical toxidrome based on the available findings?',
-      'What investigations would you request to evaluate the suspected poisoning?',
-      'Would you consider gastrointestinal decontamination in this patient? Justify your decision.'
+    const stageTwoQuestions = [
+      'What are the immediate threats to life, and how would you prioritise airway, breathing and circulation? What would change if he were pulseless?',
+      'What bedside tests and continuous monitoring would you start during resuscitation?',
+      'How would you decide whether to give oxygen and whether this patient needs airway protection?',
+      'How do you interpret the Lead II rhythm, and what does it mean in the context of his low blood pressure?'
     ];
-    const stageTwoCount = 3;
-    const toxidromeQuestion = 5;
+    const toxidromePrompt = 'Which toxidrome best fits the bedside findings? Which alternative diagnoses would you still consider?';
+    const stageThreeQuestions = [
+      'What would you ask his relatives or other witnesses? How would you weigh clues from where he was found against the history and clinical findings?',
+      toxidromePrompt,
+      'Which additional investigations would you order now? Would a routine qualitative toxicology screen change your management?',
+      'Would you consider gastrointestinal decontamination here? How do the uncertain time and agent, vomiting, and airway status affect your decision?'
+    ];
+    const questions = [...stageTwoQuestions, ...stageThreeQuestions];
+    const stageTwoCount = stageTwoQuestions.length;
+    const toxidromeQuestion = questions.indexOf(toxidromePrompt) + 1;
+    document.querySelector('#lineup-back').href = `#question-${toxidromeQuestion}`;
     const questionText = document.querySelector('#question-text');
     const questionCount = document.querySelector('#question-count');
     const previousQuestion = document.querySelector('#previous-question');
@@ -904,7 +910,7 @@
     const canvas = document.querySelector('#ecg');
     const ecg = canvas.getContext('2d');
     const monitorControl = document.querySelector('#monitor-control');
-    const stripDuration = 5;
+    const stripDuration = 3;
     const beats = [];
     let beatCycleDuration = 0;
     for (const rate of [48, 48, 49, 50, 49, 48, 47, 46, 47, 48, 49, 48]) {
@@ -969,11 +975,13 @@
       const position = cyclePosition(time);
       const phase = position - beatAt(position).start;
       // P onset is 160 ms before QRS onset. Q, R and S together span 90 ms.
-      return lobe(phase, 0, .052, .100, .16)
-        + lobe(phase, .160, .173, .181, -.12)
-        + lobe(phase, .181, .197, .219, 1.05)
-        + lobe(phase, .219, .230, .250, -.23)
-        + lobe(phase, .315, .426, .510, .31);
+      const baselineDrift = .012 * Math.sin(time * 1.4) + .006 * Math.sin(time * 3.2);
+      return baselineDrift
+        + lobe(phase, 0, .054, .102, .14)
+        + lobe(phase, .160, .170, .179, -.07)
+        + lobe(phase, .179, .191, .234, 1.05)
+        + lobe(phase, .234, .239, .250, -.055)
+        + lobe(phase, .324, .442, .516, .27);
     }
 
     function renderMonitor() {
@@ -982,8 +990,8 @@
       const right = ecgWidth - left;
       const plotHeight = ecgHeight - 19;
       const speed = (right - left) / stripDuration;
-      const baseline = plotHeight * .65;
-      const gain = plotHeight * .49;
+      const baseline = plotHeight * .75;
+      const gain = plotHeight * .48;
       ecg.clearRect(0, 0, ecgWidth, ecgHeight);
 
       ecg.lineWidth = 1;
@@ -1309,7 +1317,7 @@
 
     nextCharacter.addEventListener('click', () => {
       if (viewedCharacters.size === cards.length) {
-        navigate('#question-6');
+        navigate(`#question-${toxidromeQuestion + 1}`);
         return;
       }
       const next = [1, 2, 3, 4, 5].map(characterIndex).find(index => !viewedCharacters.has(index));
@@ -1340,11 +1348,7 @@
     }
 
     function showScreen(moveFocus) {
-      let requested = location.hash.slice(1);
-      if (requested === 'question-8') {
-        requested = `question-${questions.length}`;
-        history.replaceState(history.state, '', `#${requested}`);
-      }
+      const requested = location.hash.slice(1);
       const requestedNumber = Number(/^question-([1-9]\d*)$/.exec(requested)?.[1]);
       const number = requestedNumber <= questions.length ? requestedNumber : 0;
       const screen = screens.get(number ? 'discussion' : requested === 'discussion' ? 'home' : requested)
