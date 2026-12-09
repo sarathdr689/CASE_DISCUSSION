@@ -209,6 +209,23 @@
       background: #0d192c;
     }
 
+    .consciousness { position: relative; }
+    .consciousness:focus-within, .consciousness:hover { border-color: var(--cyan); }
+
+    .gcs-button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .gcs-button::after { position: absolute; inset: 0; content: ""; }
+    .gcs-button .unit { color: var(--cyan); }
+    .consciousness:has(.gcs-button:focus-visible) { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
     .vitals dt { color: var(--muted); font-size: .84rem; line-height: 1.3; }
     .vitals dd { margin-top: .25rem; color: var(--reading, var(--cyan)); font-variant-numeric: tabular-nums; }
     .value { font-size: clamp(1.55rem, 4vw, 2.5rem); font-weight: 790; line-height: 1.12; }
@@ -289,6 +306,20 @@
       line-height: 1.65;
     }
 
+    .exam-findings {
+      display: grid;
+      gap: .6rem;
+      line-height: 1.5;
+    }
+
+    .exam-findings > div {
+      display: grid;
+      grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr);
+      gap: .75rem;
+    }
+
+    .exam-findings dt { color: var(--muted); }
+
     .case-navigation {
       display: flex;
       flex-wrap: wrap;
@@ -361,7 +392,27 @@
 
     .question-link:hover { color: #b0f7ff; }
 
-    body:has(.answer-screen[open]) { overflow: hidden; }
+    body:has(.answer-screen[open], .cns-exam[open]) { overflow: hidden; }
+
+    .cns-exam {
+      width: min(calc(100% - 2rem), 34rem);
+      max-height: calc(100svh - 2rem);
+      border: 1px solid var(--line);
+      border-radius: .85rem;
+      background: var(--panel);
+      color: #f3f8ff;
+    }
+
+    .cns-exam::backdrop { background: rgb(4 9 18 / 74%); }
+    .cns-exam > header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .6rem;
+      margin-bottom: 1rem;
+    }
+    .cns-exam h2 { margin: 0; }
     .answer-screen {
       position: fixed;
       inset: 0;
@@ -375,6 +426,116 @@
       background: radial-gradient(ellipse at 90% 0%, #16304a, #080f24 66%);
       color: #f3f8ff;
       overflow-y: auto;
+    }
+
+    .history-content { display: grid; justify-items: start; gap: .85rem; }
+
+    main:has(#case-01:not([hidden])) {
+      width: min(100%, 82rem);
+      padding-block: clamp(.65rem, 2.4vh, 1.5rem);
+    }
+
+    #case-01 .screen-title { margin-bottom: .7rem; font-size: clamp(1.7rem, 4vw, 2.6rem); }
+    #case-01 > .back { margin-bottom: .65rem; }
+    .case-overview, .case-left { gap: .65rem; }
+    .case-left { display: grid; min-width: 0; }
+    .case-overview .panel { padding: clamp(.8rem, 1.8vw, 1.15rem); }
+    .case-overview .panel h2 { margin-bottom: .55rem; }
+    .case-overview .monitor-header h2 { margin-bottom: 0; }
+    .case-overview .history p { line-height: 1.45; }
+    .case-overview .history-content, .case-overview .exam-findings { gap: .45rem; }
+    .case-overview .question-panel { gap: .65rem; }
+    .case-overview .question-link { font-size: clamp(1.2rem, 2vw, 1.6rem); }
+    .case-overview .ecg { height: clamp(6.5rem, 18vh, 9.5rem); }
+    .case-overview .monitor-readouts .value { font-size: clamp(1.2rem, 2.4vw, 2rem); }
+
+    .monitor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+    .phone-camera { display: none; }
+
+    #bedside-monitor .phone-camera {
+      display: inline-grid;
+      place-items: center;
+      width: 2.9rem;
+      padding-inline: .4rem;
+      color: var(--cyan);
+    }
+
+    .camera-icon {
+      position: relative;
+      width: 1.35rem;
+      height: .92rem;
+      border: 2px solid currentColor;
+      border-radius: .22rem;
+    }
+
+    .camera-icon::before, .camera-icon::after { position: absolute; content: ""; }
+    .camera-icon::before {
+      top: -.29rem;
+      left: .23rem;
+      width: .52rem;
+      height: .28rem;
+      border: 2px solid currentColor;
+      border-bottom: 0;
+      border-radius: .12rem .12rem 0 0;
+    }
+
+    .camera-icon::after {
+      inset: 50% auto auto 50%;
+      width: .48rem;
+      height: .48rem;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .wallet-view p { color: var(--muted); }
+
+    @media (min-width: 53rem) {
+      .case-overview .history h2 { margin-bottom: 0; }
+    }
+
+
+    .phone-gallery {
+      padding: clamp(.65rem, 3vw, 1.75rem);
+      overscroll-behavior: contain;
+    }
+
+    .phone-gallery-content {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: .75rem;
+      width: min(100%, 92rem);
+      min-height: 15rem;
+      height: 100%;
+      margin-inline: auto;
+    }
+
+    .phone-gallery-header, .phone-gallery-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .55rem;
+    }
+
+    .phone-gallery-header h2 { font-size: clamp(1.15rem, 3vw, 1.6rem); }
+
+    .phone-gallery-image {
+      display: block;
+      align-self: stretch;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: contain;
+      background: #070e1d;
+      border-radius: .75rem;
+    }
+
+    .phone-gallery-counter { color: var(--muted); font-size: .9rem; }
+
+    .phone-gallery .action[aria-disabled="true"] {
+      opacity: .45;
+      cursor: default;
     }
 
     .answer-content { width: min(100%, 49rem); margin-inline: auto; }
@@ -402,6 +563,301 @@
     .answer-body li + li { margin-top: .55rem; }
     .answer-body strong { color: #f3f8ff; }
     .answer-body .assessment-option > summary { color: var(--cyan); }
+
+    .answer-content:has(.evaluation) { width: min(100%, 74rem); }
+
+    .evaluation {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+      --figure-width: min(100%, 38rem, max(20rem, calc((100svh - 15rem) * 1.089)));
+    }
+
+    .motor-stage {
+      position: relative;
+      justify-self: start;
+      grid-area: 1 / 1;
+      left: 50%;
+      width: var(--figure-width);
+      transform: translateX(-50%);
+      transform-origin: left top;
+      transition: left .35s, width .35s, transform .4s, opacity .4s;
+    }
+
+    .motor-figure {
+      --motor-art-offset: 26%;
+      position: relative;
+      margin: 0;
+      container-type: inline-size;
+      border-radius: .8rem;
+      overflow: hidden;
+      background: #1a273a;
+    }
+
+    .motor-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      transform: translateX(var(--motor-art-offset));
+      mix-blend-mode: lighten;
+      /* Trace the illustrated pathway to leave the printed captions and dividers outside the crop. */
+      clip-path: polygon(
+        11.4% 14%, 22.5% 14%, 22.5% 25.9%, 17.5% 25.9%,
+        17.5% 28.2%, 19.55% 28.2%, 19.55% 49.1%, 19.2% 49.19%,
+        19.2% 49.6%, 19.45% 50.3%, 17.42% 50.55%, 17.42% 55.9%,
+        23.6% 63.8%, 23.6% 69%, 24.5% 70.55%, 24.5% 88.35%,
+        9.3% 88.35%, 9.3% 70.55%, 10.6% 69%, 10.6% 63.8%,
+        16.25% 55.9%, 16.25% 52.23%, 16.62% 52.16%, 16.62% 51.83%,
+        16.25% 51.76%, 16.25% 50.55%, 14.35% 50.3%, 14.56% 49.6%,
+        14.56% 49.19%, 14.2% 49.1%,
+        14.2% 28.2%, 16.2% 28.2%, 16.2% 25.9%, 11.4% 25.9%
+      );
+    }
+
+
+    .motor-focus, .motor-label { position: absolute; }
+
+    .motor-focus {
+      inset: var(--top) auto auto calc(var(--left) + var(--motor-art-offset));
+      width: var(--width);
+      height: var(--height);
+      border: 2px solid var(--site-color);
+      border-radius: .65rem;
+      box-shadow: 0 0 .6rem var(--site-color);
+      pointer-events: none;
+    }
+
+    .motor-label {
+      top: var(--label);
+      left: 53%;
+      max-width: 45%;
+      padding: .32em .6em;
+      border: 1px solid var(--site-color);
+      border-radius: .45rem;
+      background: #132034;
+      color: #f3f8ff;
+      font: inherit;
+      font-size: clamp(.75rem, 3.6cqw, 1.38rem);
+      font-weight: 780;
+      line-height: 1.18;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .motor-label.is-current, .motor-label:hover {
+      background: var(--site-color);
+      color: #0a1523;
+    }
+
+    [data-motor-site="0"] { --top: 13.5%; --left: 10.7%; --width: 12.2%; --height: 12.4%; --label: 15.3%; --site-color: #8ebfff; }
+    [data-motor-site="1"] { --top: 27.4%; --left: 13.3%; --width: 7.3%; --height: 23.6%; --label: 31.6%; --site-color: #8ebfff; }
+    [data-motor-site="2"] { --top: 55.6%; --left: 9.7%; --width: 14%; --height: 13%; --label: 57.8%; --site-color: #76ebcb; }
+    [data-motor-site="3"] { --top: 70.2%; --left: 8.8%; --width: 15.9%; --height: 18.7%; --label: 74.9%; --site-color: #76ebcb; }
+
+    .evaluation-nav { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .85rem; }
+    .evaluation-findings { grid-area: 2 / 1; }
+    .evaluation-findings h3 { margin: 0 0 .65rem; font-size: clamp(1.25rem, 2.4vw, 1.85rem); color: #f3f8ff; }
+    .evaluation-findings p + p { margin-top: .65rem; }
+
+    .evaluation-comparison {
+      grid-area: 1 / 1;
+      z-index: 1;
+      display: grid;
+      min-width: 0;
+      gap: .85rem;
+      background: rgb(17 29 53 / 84%);
+      animation: comparison-in .35s ease-out;
+    }
+
+    .evaluation-comparison h3 { margin: 0; color: #f3f8ff; }
+    .evaluation.is-comparing .motor-stage {
+      left: 0;
+      transform: translate(0, 1rem) scale(.1);
+      opacity: .19;
+    }
+
+    .evaluation.is-comparing .evaluation-nav { visibility: hidden; }
+
+    @keyframes comparison-in {
+      from { opacity: 0; transform: translateY(.75rem); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (min-width: 53rem) {
+      .evaluation.has-findings .motor-stage { width: min(46%, var(--figure-width)); }
+
+      .evaluation.has-findings:not(.is-comparing) .motor-stage {
+        left: 0;
+        transform: none;
+      }
+
+      .evaluation.has-findings .evaluation-findings {
+        grid-area: 1 / 1;
+        margin-left: 48%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .motor-stage { transition: none; }
+      .evaluation-comparison { animation: none; }
+    }
+
+    #clinical-comparison .difference-table :is(th, td) { width: 20%; }
+
+    .nmj-differential {
+      padding: clamp(.8rem, 2.6vw, 2rem);
+      overscroll-behavior: contain;
+    }
+
+    .nmj-differential-content {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      width: min(100%, 86rem);
+      height: 100%;
+      min-height: 15rem;
+      margin-inline: auto;
+      gap: .7rem;
+    }
+
+    .nmj-differential-header, .nmj-differential-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .65rem;
+    }
+
+    .nmj-differential-header h2 { font-size: clamp(1.4rem, 4vw, 2.4rem); }
+    .nmj-differential-status { color: var(--muted); font-size: .92rem; }
+
+    .nmj-cloud {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.1rem), 1fr));
+      grid-auto-rows: minmax(2.7rem, auto);
+      align-content: safe center;
+      gap: .65rem;
+      min-width: 0;
+      min-height: 0;
+      overflow: auto;
+      margin: 0;
+      padding: .8rem .7rem;
+      list-style: none;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: radial-gradient(ellipse at 52% 48%, #17314c, #0b172a 74%);
+    }
+
+    .nmj-cloud li {
+      display: grid;
+      place-items: center;
+      padding: .25rem .4rem;
+      color: #c9def5;
+      font-size: clamp(.74rem, 1.22vw, 1rem);
+      font-weight: 650;
+      line-height: 1.17;
+      text-align: center;
+      overflow-wrap: anywhere;
+      border: 1px solid transparent;
+      border-radius: .65rem;
+    }
+
+    .nmj-cloud li:nth-child(3n) { color: #9dd8e7; }
+    .nmj-cloud li:nth-child(4n) { color: #c9bbef; }
+    .nmj-cloud.is-highlighting li { color: #94aec9; }
+
+    .nmj-cloud.is-highlighting li[data-priority] {
+      border-color: #6bd4da;
+      background: #173f4b;
+      color: #dbfcff;
+      font-weight: 820;
+      box-shadow: 0 0 .85rem #67edff40;
+    }
+
+    .nmj-cloud.is-bouncing {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      padding: 0;
+    }
+
+    .nmj-cloud.is-bouncing li {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: max-content;
+      max-width: min(11rem, 54%);
+      background-color: rgb(11 23 42 / 88%);
+      will-change: transform;
+    }
+
+    .nmj-cloud.is-bouncing.is-highlighting li[data-priority] {
+      z-index: 1;
+      background-color: #173f4b;
+    }
+
+    .nmj-lineup {
+      display: grid;
+      align-content: safe center;
+      gap: .7rem;
+      min-height: 0;
+      overflow: auto;
+      width: min(100%, 42rem);
+      margin: 0 auto;
+      padding: .7rem 0;
+      list-style: none;
+    }
+
+    .nmj-lineup li {
+      padding: .8rem 1rem;
+      border: 1px solid var(--line);
+      border-inline-start: 3px solid var(--cyan);
+      border-radius: .7rem;
+      background: #142842;
+      color: #e5faff;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-weight: 740;
+      text-align: center;
+    }
+
+    .nmj-differential-controls > [data-nmj-next],
+    .nmj-differential-controls > [data-nmj-return] { margin-inline-start: auto; }
+
+    @media (max-width: 38rem) {
+      .nmj-cloud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-nmj-motion] { display: none; }
+    }
+
+    .difference-controls { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: 1rem; }
+    .difference-controls .action[aria-pressed="true"] {
+      border-color: var(--cyan);
+      background: var(--cyan);
+      color: #07152a;
+    }
+
+    .difference-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: .85rem;
+      background: var(--panel);
+    }
+
+    .difference-table { width: 100%; min-width: 46rem; border-collapse: collapse; text-align: start; }
+    .difference-table th, .difference-table td {
+      padding: .85rem 1rem;
+      border-bottom: 1px solid var(--line);
+      text-align: start;
+      vertical-align: top;
+    }
+    .difference-table thead th { background: #17324e; color: var(--cyan); }
+    .difference-table tbody th { width: 19%; color: #f3f8ff; }
+    .difference-table td { width: 27%; color: var(--muted); }
+    .difference-table tr:last-child > * { border-bottom: 0; }
+    .difference-note { margin-block: .85rem; color: var(--muted); }
+    .difference-note a { text-underline-offset: .18em; }
 
     .discussion .vitals { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
 
@@ -811,25 +1267,35 @@
     <section class="screen discussion" id="case-01" aria-labelledby="case-title" hidden>
       <a class="back" href="#cases" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to cases</a>
       <h1 class="screen-title" id="case-title" tabindex="-1">CASE 01</h1>
-      <div class="discussion-layout">
+      <div class="discussion-layout case-overview">
         <section class="panel history" aria-labelledby="history-title">
           <h2 id="history-title">Initial history</h2>
-          <p>A 35-year-old previously healthy male is brought to the emergency department by his relatives with altered sensorium and two episodes of vomiting. He was found lying on the floor in his bedroom. He was last seen well three hours prior to presentation.</p>
+          <div class="history-content">
+            <p>A middle-aged man with altered sensorium is brought to the emergency department by a friend. The friend says the patient lost his balance and could no longer stand or walk. The friend leaves abruptly after the patient is admitted.</p>
+            <button class="action secondary" id="open-wallet" type="button" aria-haspopup="dialog" aria-controls="wallet-view">Check the patient’s belongings</button>
+          </div>
         </section>
 
-        <section class="panel question-panel" aria-labelledby="first-question-title">
-          <p class="question-count" id="first-question-count"></p>
-          <h2 id="first-question-title"><button class="question-link" id="first-question" type="button" aria-haspopup="dialog">How will you proceed?</button></h2>
-          <nav class="case-navigation" aria-label="Case discussion">
-            <a class="action" href="#question-2" data-route>NEXT <span aria-hidden="true">&rarr;</span></a>
-          </nav>
-        </section>
+        <div class="case-left">
+          <section class="panel question-panel" aria-labelledby="first-question-title">
+            <p class="question-count" id="first-question-count"></p>
+            <h2 id="first-question-title"><button class="question-link" id="first-question" type="button" aria-haspopup="dialog">How will you proceed?</button></h2>
+            <nav class="case-navigation" aria-label="Case discussion">
+              <a class="action" href="#question-2" data-route>NEXT <span aria-hidden="true">&rarr;</span></a>
+            </nav>
+          </section>
+        </div>
 
         <div id="bedside-monitor">
           <section class="panel monitor" aria-labelledby="vitals-title">
             <div class="monitor-header">
               <h2 id="vitals-title">ICU monitor</h2>
-              <button class="monitor-control" id="monitor-control" type="button">Pause monitor</button>
+              <div class="monitor-actions">
+                <button class="monitor-control" id="monitor-control" type="button">Pause monitor</button>
+                <button class="monitor-control phone-camera" id="open-phone-photos" type="button" aria-haspopup="dialog" aria-controls="phone-gallery" aria-label="View patient’s phone photos" title="View patient’s phone photos">
+                  <span class="camera-icon" aria-hidden="true"></span>
+                </button>
+              </div>
             </div>
             <div class="ecg-monitor">
               <div class="strip-header">
@@ -839,12 +1305,20 @@
               <canvas class="ecg" id="ecg" role="img" aria-label="Simulated Lead II ECG waveform on a three-second strip with one-second markers"></canvas>
             </div>
             <dl class="vitals monitor-readouts" aria-label="Vital signs">
-              <div class="readout heart-rate"><dt>Heart rate</dt><dd><span class="value" id="heart-rate-value">48</span><span class="unit">beats/min</span></dd></div>
+              <div class="readout heart-rate"><dt>Heart rate</dt><dd><span class="value" id="heart-rate-value">58</span><span class="unit">beats/min</span></dd></div>
               <div class="readout saturation"><dt>SpO<sub>2</sub></dt><dd><span class="value" id="oxygen-value">88%</span><span class="unit">room air</span></dd></div>
               <div class="readout respiration"><dt>Respiratory rate</dt><dd><span class="value" id="respiration-value">28</span><span class="unit">breaths/min</span></dd></div>
               <div class="readout pressure"><dt>Blood pressure</dt><dd><span class="value" id="pressure-value">86/54</span><span class="unit">mmHg</span></dd></div>
               <div class="readout temperature"><dt>Temperature</dt><dd><span class="value">36.4</span><span class="unit">&deg;C</span></dd></div>
-              <div class="readout consciousness"><dt>GCS</dt><dd><span class="value">9/15</span><span class="unit">E2 V2 M5</span></dd></div>
+              <div class="readout consciousness">
+                <dt>GCS</dt>
+                <dd>
+                  <button class="gcs-button" id="open-cns-exam" type="button" aria-haspopup="dialog" aria-controls="cns-exam" aria-label="GCS 7 out of 15. Open CNS examination.">
+                    <span class="value">7/15</span>
+                    <span class="unit">View exam</span>
+                  </button>
+                </dd>
+              </div>
             </dl>
           </section>
         </div>
@@ -865,6 +1339,52 @@
       </div>
     </section>
 
+    <dialog class="panel cns-exam" id="cns-exam" aria-labelledby="cns-examination-title">
+      <header>
+        <h2 id="cns-examination-title">CNS examination</h2>
+        <form method="dialog">
+          <button class="action secondary" autofocus>Close</button>
+        </form>
+      </header>
+        <dl class="exam-findings">
+          <div><dt>Pupils</dt><dd>3 mm bilaterally, sluggishly reactive to light</dd></div>
+          <div><dt>Gag and cough reflexes</dt><dd>Sluggish</dd></div>
+          <div><dt>GCS</dt><dd>7/15</dd></div>
+          <div><dt>Deep tendon reflexes</dt><dd>Normal</dd></div>
+          <div><dt>Plantar responses</dt><dd>Mute</dd></div>
+        </dl>
+    </dialog>
+
+    <dialog class="answer-screen phone-gallery wallet-view" id="wallet-view" aria-labelledby="wallet-view-title">
+      <div class="phone-gallery-content">
+        <header class="phone-gallery-header">
+          <form method="dialog">
+            <button class="action secondary" autofocus><span aria-hidden="true">&larr;</span> Back to case</button>
+          </form>
+          <h2 id="wallet-view-title">Wallet photograph</h2>
+        </header>
+        <img class="phone-gallery-image" src="assets/case-01-wallet-photo.png" loading="lazy" alt="A man seated on a rope cot kisses a snake in a shed crowded with chemical containers. A lorry is partly obscured by smoke in the background.">
+        <p>You find a wallet in his trouser pocket. An ID card establishes his identity. A photograph is tucked behind the card.</p>
+      </div>
+    </dialog>
+
+    <dialog class="answer-screen phone-gallery" id="phone-gallery" aria-labelledby="phone-gallery-title">
+      <div class="phone-gallery-content">
+        <header class="phone-gallery-header">
+          <form method="dialog">
+            <button class="action secondary" autofocus><span aria-hidden="true">&larr;</span> Back to case</button>
+          </form>
+          <h2 id="phone-gallery-title">Patient’s phone photos</h2>
+        </header>
+        <img class="phone-gallery-image" id="phone-gallery-image" alt="">
+        <nav class="phone-gallery-controls" aria-label="Phone photos">
+          <button class="action secondary" type="button" data-photo-step="-1"><span aria-hidden="true">&larr;</span> Previous</button>
+          <p class="phone-gallery-counter" id="phone-gallery-counter" aria-live="polite" aria-atomic="true"></p>
+          <button class="action secondary" type="button" data-photo-step="1">Next <span aria-hidden="true">&rarr;</span></button>
+        </nav>
+      </div>
+    </dialog>
+
     <dialog class="answer-screen" id="answer-screen" aria-labelledby="answer-title">
       <div class="answer-content">
         <form method="dialog">
@@ -875,6 +1395,137 @@
         <div class="answer-body" id="answer-body"></div>
       </div>
     </dialog>
+
+    <dialog class="answer-screen nmj-differential" id="nmj-differential" aria-labelledby="nmj-differential-title">
+      <div class="nmj-differential-content">
+        <header class="nmj-differential-header">
+          <form method="dialog">
+            <button class="action secondary" autofocus><span aria-hidden="true">&larr;</span> Back to findings</button>
+          </form>
+          <h2 id="nmj-differential-title">NMJ differentials</h2>
+        </header>
+        <p class="nmj-differential-status" data-nmj-status aria-live="polite" aria-atomic="true"></p>
+        <ul class="nmj-cloud" data-nmj-cloud aria-label="Fifty possible causes and mimics"></ul>
+        <ul class="nmj-lineup" data-nmj-lineup aria-label="Five key NMJ differentials" hidden></ul>
+        <footer class="nmj-differential-controls">
+          <button class="action secondary" type="button" data-nmj-motion>Pause motion</button>
+          <button class="action" type="button" data-nmj-next>Next <span aria-hidden="true">&rarr;</span></button>
+          <form method="dialog" data-nmj-return hidden>
+            <button class="action">Return to findings</button>
+          </form>
+        </footer>
+      </div>
+    </dialog>
+
+    <template id="answer-evaluation">
+      <div class="evaluation">
+        <div class="motor-stage">
+          <figure class="motor-figure">
+            <img src="assets/lower-motor-neuron-localization.png" width="1390" height="1276" alt="Unlabelled illustration of the motor pathway from spinal cord to muscle.">
+            <span class="motor-focus" data-motor-site="0" aria-hidden="true" hidden></span>
+            <span class="motor-focus" data-motor-site="1" aria-hidden="true" hidden></span>
+            <span class="motor-focus" data-motor-site="2" aria-hidden="true" hidden></span>
+            <span class="motor-focus" data-motor-site="3" aria-hidden="true" hidden></span>
+            <button class="motor-label" type="button" data-motor-site="0" aria-controls="motor-findings" aria-pressed="false" hidden>Anterior horn cell</button>
+            <button class="motor-label" type="button" data-motor-site="1" aria-controls="motor-findings" aria-pressed="false" hidden>Motor root / peripheral nerve</button>
+            <button class="motor-label" type="button" data-motor-site="2" aria-controls="motor-findings" aria-pressed="false" hidden>Neuromuscular junction</button>
+            <button class="motor-label" type="button" data-motor-site="3" aria-controls="motor-findings" aria-pressed="false" hidden>Skeletal muscle</button>
+          </figure>
+          <div class="evaluation-nav">
+            <button class="action" type="button" data-motor-forward>Forward <span aria-hidden="true">&rarr;</span></button>
+          </div>
+        </div>
+
+        <section class="panel evaluation-findings" id="motor-findings" aria-label="Bedside findings" hidden>
+          <article data-motor-finding hidden>
+            <h3 tabindex="-1">Anterior horn cell</h3>
+            <dl class="exam-findings">
+              <div><dt>Weakness</dt><dd>May be asymmetric. The pattern depends on which motor neurons are affected.</dd></div>
+              <div><dt>Sensation</dt><dd>Preserved.</dd></div>
+              <div><dt>DTR</dt><dd>Reduced or absent.</dd></div>
+              <div><dt>Plantar</dt><dd>Usually flexor. May be mute if the motor response is impaired.</dd></div>
+              <div><dt>Look for</dt><dd>Fasciculations and muscle wasting, which may develop over time.</dd></div>
+            </dl>
+          </article>
+          <article data-motor-finding hidden>
+            <h3 tabindex="-1">Motor root / peripheral nerve</h3>
+            <dl class="exam-findings">
+              <div><dt>Weakness</dt><dd>Follows a root or nerve distribution. Often distal in length-dependent neuropathy.</dd></div>
+              <div><dt>Sensation</dt><dd>Tingling or sensory loss can occur. Pure motor neuropathy can spare sensation.</dd></div>
+              <div><dt>DTR</dt><dd>Reduced or absent in affected reflex arcs.</dd></div>
+              <div><dt>Plantar</dt><dd>Usually flexor. May be mute if the local reflex pathway is affected.</dd></div>
+              <div><dt>Look for</dt><dd>Weakness and sensory loss in a matching distribution.</dd></div>
+            </dl>
+          </article>
+          <article data-motor-finding hidden>
+            <h3 tabindex="-1">Neuromuscular junction</h3>
+            <dl class="exam-findings">
+              <div><dt>Weakness</dt><dd>May involve the eyelids, speech, swallowing, neck or proximal limbs.</dd></div>
+              <div><dt>Sensation</dt><dd>Preserved.</dd></div>
+              <div><dt>DTR</dt><dd>Usually normal in myasthenia. May be reduced in Lambert–Eaton syndrome or severe poisoning.</dd></div>
+              <div><dt>Plantar</dt><dd>Usually flexor. May be mute with severe weakness.</dd></div>
+              <div><dt>Look for</dt><dd>In myasthenia, the eyelids can droop more with sustained upgaze.</dd></div>
+            </dl>
+            <button class="action secondary" type="button" data-open-nmj-differential aria-haspopup="dialog" aria-controls="nmj-differential">Differential diagnosis</button>
+          </article>
+          <article data-motor-finding hidden>
+            <h3 tabindex="-1">Skeletal muscle</h3>
+            <dl class="exam-findings">
+              <div><dt>Weakness</dt><dd>Often symmetric around the hips and shoulders.</dd></div>
+              <div><dt>Sensation</dt><dd>Preserved.</dd></div>
+              <div><dt>DTR</dt><dd>Often normal. May be reduced with severe weakness or periodic paralysis.</dd></div>
+              <div><dt>Plantar</dt><dd>Usually flexor. May be mute with severe weakness.</dd></div>
+              <div><dt>Look for</dt><dd>Difficulty rising from a chair, climbing stairs, or combing hair.</dd></div>
+            </dl>
+          </article>
+          <div class="evaluation-nav">
+            <button class="action" type="button" data-motor-next>Next <span aria-hidden="true">&rarr;</span></button>
+          </div>
+        </section>
+
+        <section class="panel evaluation-comparison" aria-labelledby="differentiation-title" hidden>
+          <nav aria-label="Evaluation">
+            <button class="action secondary" type="button" data-back-to-findings><span aria-hidden="true">&larr;</span> Back to findings</button>
+          </nav>
+          <h3 id="differentiation-title" tabindex="-1">Differentiate the four sites</h3>
+        <div class="difference-controls" role="group" aria-label="Choose comparison">
+          <button class="action secondary" type="button" data-compare="clinical-comparison" aria-controls="clinical-comparison" aria-pressed="true">Clinical signs &amp; symptoms</button>
+          <button class="action secondary" type="button" data-compare="test-comparison" aria-controls="test-comparison" aria-pressed="false">NCS, RNS &amp; EMG findings</button>
+        </div>
+
+        <section id="clinical-comparison" aria-label="Clinical signs and symptoms">
+          <div class="difference-table-wrap" role="region" aria-label="Clinical findings table" tabindex="0">
+            <table class="difference-table" aria-label="Clinical findings across the four sites">
+              <thead><tr><th scope="col">Finding</th><th scope="col">Anterior horn cell</th><th scope="col">Motor root / peripheral nerve</th><th scope="col">Neuromuscular junction</th><th scope="col">Skeletal muscle</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Weakness pattern</th><td>May be asymmetric, as in polio or acute flaccid myelitis.</td><td>Often distal in length-dependent neuropathy. Pattern varies.</td><td>Look for ocular or bulbar weakness. Fatigability is typical of myasthenia.</td><td>Often symmetric and proximal, affecting hips and shoulders.</td></tr>
+                <tr><th scope="row">Muscle tone</th><td>Reduced</td><td>Reduced</td><td>Normal or reduced</td><td>Normal or reduced</td></tr>
+                <tr><th scope="row">Sensation</th><td>Preserved</td><td>May be reduced. Pure motor neuropathy can spare sensation.</td><td>Preserved</td><td>Preserved</td></tr>
+                <tr><th scope="row">Tendon reflexes</th><td>Reduced or absent</td><td>Reduced or absent</td><td>Variable. Often preserved in myasthenia.</td><td>Often preserved. May fall in severe weakness or periodic paralysis.</td></tr>
+                <tr><th scope="row">Wasting or fasciculations</th><td>Fasciculations may occur. Wasting develops over time.</td><td>Can occur with denervation.</td><td>Early wasting is uncommon. Fasciculations can occur in organophosphate poisoning.</td><td>Wasting can occur. Fasciculations are atypical.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="test-comparison" aria-label="Electrodiagnostic findings" hidden>
+          <p class="difference-note"><strong>NCS</strong> = nerve conduction studies. <strong>RNS</strong> = repetitive nerve stimulation. <strong>EMG</strong> = electromyography.</p>
+          <div class="difference-table-wrap" role="region" aria-label="Electrodiagnostic findings table" tabindex="0">
+            <table class="difference-table" aria-label="Electrodiagnostic findings by site">
+              <thead><tr><th scope="col">Site</th><th scope="col">NCS</th><th scope="col">RNS</th><th scope="col">Needle EMG and other tests</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Anterior horn cell</th><td>Sensory responses usually preserved. Motor amplitudes may be low.</td><td>Limited value for primary localization. Decrement can occur with denervation.</td><td>Denervation and chronic reinnervation. SMN1 testing helps confirm 5q spinal muscular atrophy.</td></tr>
+                <tr><th scope="row">Peripheral nerve</th><td>Demyelination can slow conduction or cause block. Axonal neuropathy can reduce response amplitudes. Early studies can be normal in Guillain–Barré syndrome.</td><td>Routine NCS and needle EMG are more useful for this localization.</td><td>Reduced recruitment. Axonal loss can produce denervation. In Guillain–Barré syndrome, cerebrospinal fluid protein may rise with few cells.</td></tr>
+                <tr><th scope="row">Neuromuscular junction</th><td>Routine studies are often normal in myasthenia gravis.</td><td>Low-frequency stimulation can produce a reproducible drop in muscle response amplitude in myasthenia gravis.</td><td>Single-fibre EMG may show increased jitter. AChR or MuSK antibodies can support the diagnosis.</td></tr>
+                <tr><th scope="row">Skeletal muscle</th><td>Sensory responses are generally normal. Motor studies are often normal.</td><td>Limited value for primary localization in inflammatory myopathy.</td><td>Short, small motor units with early recruitment may occur. Creatine kinase may be elevated.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <p class="difference-note">Typical patterns vary with the disease and timing of testing. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13047943/">Guillain–Barré NCS study</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11931287/">Neuromuscular transmission study</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6779540/">Myopathy EMG study</a></p>
+        </section>
+      </div>
+    </template>
 
     <template id="answer-approach">
       <div class="assessment">
@@ -887,7 +1538,7 @@
               <div class="assessment-options">
                 <details class="assessment-option">
                   <summary><span class="assessment-letter" aria-hidden="true">A</span> Airway</summary>
-                  <p class="assessment-finding">Gurgling, copious oral secretions and weak cough.</p>
+                  <p class="assessment-finding">Gurgling, copious oral secretions and sluggish gag and cough reflexes.</p>
                 </details>
                 <details class="assessment-option">
                   <summary><span class="assessment-letter" aria-hidden="true">B</span> Breathing</summary>
@@ -899,7 +1550,7 @@
                 </details>
                 <details class="assessment-option">
                   <summary><span class="assessment-letter" aria-hidden="true">D</span> Disability</summary>
-                  <p class="assessment-finding">GCS E2V2M5, bilateral 2 mm reactive pupils, glucose 112 mg/dL and no obvious lateralizing signs.</p>
+                  <p class="assessment-finding">GCS 7/15. Pupils 3 mm bilaterally and sluggishly reactive to light. Deep tendon reflexes normal. Plantar responses mute. Glucose 112 mg/dL.</p>
                 </details>
                 <details class="assessment-option">
                   <summary><span class="assessment-letter" aria-hidden="true">E</span> Exposure</summary>
@@ -934,19 +1585,19 @@
 
     <template id="answer-lavage">
       <p class="panel"><strong>Avoid routine gastric lavage.</strong> Consider it only in selected patients within one hour of a potentially lethal ingestion, after weighing benefit against risk.</p>
-      <p class="panel"><strong>In this case:</strong> The agent and time of ingestion are unknown. Vomiting and impaired consciousness increase aspiration risk.</p>
+      <p class="panel"><strong>In this case:</strong> Whether an ingestion occurred, and which agent might be involved, are unknown. Impaired consciousness increases aspiration risk.</p>
     </template>
 
     <template id="answer-charcoal">
       <p class="panel"><strong>Single-dose activated charcoal:</strong> For a toxic dose of a substance that binds to charcoal, benefit is greatest within one hour. Consider later use selectively, such as with sustained-release products.</p>
       <p class="panel"><strong>Multiple-dose activated charcoal (MDAC):</strong> In selected severe poisonings, repeated doses can reduce ongoing absorption or enhance elimination.</p>
-      <p class="panel"><strong>In this case:</strong> Vomiting and impaired consciousness raise aspiration risk. Withhold charcoal while the airway is unprotected.</p>
+      <p class="panel"><strong>In this case:</strong> Impaired consciousness raises aspiration risk. Withhold charcoal while the airway is unprotected.</p>
     </template>
 
     <section class="lineup" id="toxidromes" aria-labelledby="lineup-title" hidden>
       <div class="lineup-content">
         <header class="lineup-header">
-          <a class="back" href="#question-4" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to question</a>
+          <a class="back" href="#question-5" data-route data-back><span class="arrow" aria-hidden="true">&larr;</span> Back to question</a>
           <button class="monitor-control" id="lineup-motion" type="button">Pause animation</button>
         </header>
         <h1 class="lineup-title" id="lineup-title" tabindex="-1">Toxidrome line-up</h1>
@@ -975,14 +1626,67 @@
     );
     const questions = [
       { text: 'How will you proceed?', answer: '#answer-approach' },
+      { text: 'How will you evaluate?', answer: '#answer-evaluation' },
       { text: 'What initial investigations should be performed?', answer: '#answer-investigations' },
       { text: 'Would you administer oxygen?', answer: '#answer-oxygen' },
       { text: 'How would you approach the differential diagnosis in poisoning?', destination: '#toxidromes' },
       { text: 'What is the role of gastric lavage?', answer: '#answer-lavage' },
       { text: 'What is the role of activated charcoal and MDAC?', answer: '#answer-charcoal' }
     ];
-    const toxidromeQuestion = 4;
+    const toxidromeQuestion = questions.findIndex(question => question.destination === '#toxidromes') + 1;
     const questionText = document.querySelector('#question-text');
+    const cnsExam = document.querySelector('#cns-exam');
+    document.querySelector('#open-cns-exam').addEventListener('click', () => cnsExam.showModal());
+
+    const walletView = document.querySelector('#wallet-view');
+    document.querySelector('#open-wallet').addEventListener('click', () => walletView.showModal());
+
+    const phoneGallery = document.querySelector('#phone-gallery');
+    const phoneImage = document.querySelector('#phone-gallery-image');
+    const phoneCounter = document.querySelector('#phone-gallery-counter');
+    const photoControls = [...phoneGallery.querySelectorAll('[data-photo-step]')];
+    const phonePhotos = [
+      { src: 'assets/case-01-phone/01.png', alt: 'Two men on a train bench holding a whisky bottle together.' },
+      { src: 'assets/case-01-phone/02.png', alt: 'The two men hold glasses beside a whisky bottle and chicken on a banana leaf.' },
+      { src: 'assets/case-01-phone/03.png', alt: 'The man in pink makes a hand sign in a selfie. His upper eyelids droop.' },
+      { src: 'assets/case-01-phone/04.png', alt: 'The man in yellow steps on the other man’s foot in the cabin aisle.' },
+      { src: 'assets/case-01-phone/05.png', alt: 'The man in pink rests his head on the other man’s shoulder.' },
+      { src: 'assets/case-01-phone/06.png', alt: 'A tilted close-up of the man in green sunglasses and a yellow headwrap.' },
+    ];
+    let currentPhonePhoto = 0;
+
+    function showPhonePhoto(index) {
+      currentPhonePhoto = index;
+      const { src, alt } = phonePhotos[index];
+      phoneImage.alt = alt;
+      phoneImage.src = src;
+      phoneCounter.textContent = 'Photo ' + (index + 1) + ' of ' + phonePhotos.length;
+      for (const button of photoControls) {
+        const destination = index + Number(button.dataset.photoStep);
+        button.setAttribute('aria-disabled', String(!phonePhotos[destination]));
+      }
+    }
+
+    function stepPhonePhoto(step) {
+      const destination = currentPhonePhoto + step;
+      if (phonePhotos[destination]) showPhonePhoto(destination);
+    }
+
+    document.querySelector('#open-phone-photos').addEventListener('click', () => {
+      showPhonePhoto(0);
+      phoneGallery.showModal();
+    });
+
+    for (const button of photoControls) {
+      button.addEventListener('click', () => stepPhonePhoto(Number(button.dataset.photoStep)));
+    }
+
+    phoneGallery.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      stepPhonePhoto(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+
     const answerScreen = document.querySelector('#answer-screen');
     const answerTitle = document.querySelector('#answer-title');
     const answerCount = document.querySelector('#answer-count');
@@ -1002,7 +1706,7 @@
     const stripDuration = 3;
     const beats = [];
     let beatCycleDuration = 0;
-    for (const rate of [48, 48, 49, 50, 49, 48, 47, 46, 47, 48, 49, 48]) {
+    for (const rate of [58, 61, 65, 68, 70, 67, 63, 59, 55, 52, 50, 54]) {
       beats.push({ rate, start: beatCycleDuration });
       beatCycleDuration += 60 / rate;
     }
@@ -1417,11 +2121,315 @@
       return `Question ${number} of ${questions.length}`;
     }
 
+    const nmjDifferential = document.querySelector('#nmj-differential');
+    const nmjPriority = [
+      'Myasthenia gravis',
+      'Botulism',
+      'Organophosphate poisoning',
+      'Neurotoxic snake envenomation',
+      'Lambert–Eaton myasthenic syndrome'
+    ];
+    const nmjDifferentials = [
+      ...nmjPriority,
+      'Congenital myasthenic syndrome',
+      'Residual neuromuscular blockade',
+      'Aminoglycoside-associated NMJ blockade',
+      'Hypermagnesemia',
+      'Tick paralysis',
+      'Demyelinating Guillain–Barré syndrome',
+      'Acute motor axonal neuropathy',
+      'Acute motor and sensory axonal neuropathy',
+      'Miller Fisher syndrome',
+      'Pharyngeal–cervical–brachial GBS',
+      'Chronic inflammatory demyelinating polyneuropathy',
+      'Acute intermittent porphyria',
+      'Diphtheritic neuropathy',
+      'Lead neuropathy',
+      'Arsenic neuropathy',
+      'Critical illness polyneuropathy',
+      'West Nile acute flaccid paralysis',
+      'Acute flaccid myelitis',
+      'Poliomyelitis',
+      'Bulbar-onset amyotrophic lateral sclerosis',
+      'Spinal muscular atrophy',
+      'Brainstem ischemic stroke',
+      'Pontine hemorrhage',
+      'Cervical spinal cord compression',
+      'Acute transverse myelitis',
+      'Brainstem encephalitis',
+      'Brainstem multiple sclerosis relapse',
+      'Wernicke encephalopathy',
+      'Familial hypokalemic periodic paralysis',
+      'Hyperkalemic periodic paralysis',
+      'Thyrotoxic periodic paralysis',
+      'Severe hypophosphatemia',
+      'Severe hypoglycemia',
+      'Critical illness myopathy',
+      'Glucocorticoid myopathy',
+      'Immune-mediated necrotizing myopathy',
+      'Dermatomyositis',
+      'Inclusion body myositis',
+      'Oculopharyngeal muscular dystrophy',
+      'Myotonic dystrophy type 1',
+      'Chronic progressive external ophthalmoplegia',
+      'Pompe disease',
+      'Rhabdomyolysis',
+      'Functional limb weakness',
+      'Opioid intoxication'
+    ];
+    const nmjCloud = nmjDifferential.querySelector('[data-nmj-cloud]');
+    const nmjLineup = nmjDifferential.querySelector('[data-nmj-lineup]');
+    const nmjStatus = nmjDifferential.querySelector('[data-nmj-status]');
+    const nmjNext = nmjDifferential.querySelector('[data-nmj-next]');
+    const nmjMotion = nmjDifferential.querySelector('[data-nmj-motion]');
+    const nmjReturn = nmjDifferential.querySelector('[data-nmj-return]');
+    let nmjStage = 0;
+    let nmjPaused = false;
+    let nmjFrame = null;
+    let nmjPreviousTime = null;
+    let nmjWidth = 0;
+    let nmjHeight = 0;
+    const nmjParticles = [];
+    const nmjSpeedMultiplier = 3;
+
+    for (const [position] of nmjDifferentials.entries()) {
+      // The step is coprime to 50, so every diagnosis gets a unique position.
+      const index = (position * 17 + 9) % nmjDifferentials.length;
+      const item = document.createElement('li');
+      item.textContent = nmjDifferentials[index];
+      if (index < nmjPriority.length) item.dataset.priority = '';
+      nmjCloud.append(item);
+      nmjParticles.push({ item, x: 0, y: 0, maxX: 0, maxY: 0, vx: 0, vy: 0, speed: 0 });
+    }
+
+    for (const term of nmjPriority) {
+      const item = document.createElement('li');
+      item.textContent = term;
+      nmjLineup.append(item);
+    }
+
+    function drawNmjParticle(particle) {
+      particle.item.style.transform = 'translate(' + particle.x + 'px, ' + particle.y + 'px)';
+    }
+
+    function measureNmjArena(reset = false) {
+      const width = nmjCloud.clientWidth;
+      const height = nmjCloud.clientHeight;
+      if (!width || !height) return;
+      reset = reset || !nmjWidth || !nmjHeight;
+      const columns = Math.max(2, Math.ceil(Math.sqrt(nmjParticles.length * width / height)));
+      const rows = Math.ceil(nmjParticles.length / columns);
+
+      for (const [index, particle] of nmjParticles.entries()) {
+        const maxX = Math.max(0, width - particle.item.offsetWidth);
+        const maxY = Math.max(0, height - particle.item.offsetHeight);
+        if (reset) {
+          const angle = Math.random() * Math.PI * 2;
+          particle.speed = (34 + Math.random() * 26) * nmjSpeedMultiplier;
+          particle.vx = Math.cos(angle) * particle.speed;
+          particle.vy = Math.sin(angle) * particle.speed;
+          particle.x = ((index % columns + .2 + Math.random() * .6) / columns) * maxX;
+          particle.y = ((Math.floor(index / columns) + .2 + Math.random() * .6) / rows) * maxY;
+        } else {
+          particle.x = Math.min(maxX, particle.x * width / nmjWidth);
+          particle.y = Math.min(maxY, particle.y * height / nmjHeight);
+        }
+        particle.maxX = maxX;
+        particle.maxY = maxY;
+        drawNmjParticle(particle);
+      }
+
+      nmjWidth = width;
+      nmjHeight = height;
+    }
+
+    function advanceNmjParticle(particle, delta, random = Math.random) {
+      const x = particle.x + particle.vx * delta;
+      const y = particle.y + particle.vy * delta;
+      const wallX = x < 0 ? -1 : x > particle.maxX ? 1 : 0;
+      const wallY = y < 0 ? -1 : y > particle.maxY ? 1 : 0;
+      particle.x = Math.max(0, Math.min(particle.maxX, x));
+      particle.y = Math.max(0, Math.min(particle.maxY, y));
+      if (!wallX && !wallY) return;
+
+      // Reflect at the wall, then vary the rebound angle without changing speed.
+      const reflectedX = wallX ? -wallX * Math.abs(particle.vx) : particle.vx;
+      const reflectedY = wallY ? -wallY * Math.abs(particle.vy) : particle.vy;
+      const angle = Math.atan2(reflectedY, reflectedX) + (random() - .5) * 1.05;
+      const vx = Math.cos(angle) * particle.speed;
+      const vy = Math.sin(angle) * particle.speed;
+      particle.vx = wallX ? -wallX * Math.abs(vx) : vx;
+      particle.vy = wallY ? -wallY * Math.abs(vy) : vy;
+    }
+
+    function animateNmjArena(time) {
+      if (nmjPreviousTime !== null) {
+        const delta = Math.min(.035, (time - nmjPreviousTime) / 1000);
+        for (const particle of nmjParticles) {
+          advanceNmjParticle(particle, delta);
+          drawNmjParticle(particle);
+        }
+      }
+      nmjPreviousTime = time;
+      nmjFrame = requestAnimationFrame(animateNmjArena);
+    }
+
+    function stopNmjArena() {
+      if (nmjFrame !== null) cancelAnimationFrame(nmjFrame);
+      nmjFrame = null;
+      nmjPreviousTime = null;
+    }
+
+    function syncNmjArena(reset = false) {
+      if (!nmjDifferential.open || nmjCloud.hidden || reducedMotion.matches) {
+        stopNmjArena();
+        nmjCloud.classList.remove('is-bouncing');
+        for (const { item } of nmjParticles) item.style.transform = '';
+        return;
+      }
+
+      if (!nmjCloud.classList.contains('is-bouncing') || reset) {
+        nmjCloud.classList.add('is-bouncing');
+        measureNmjArena(true);
+      }
+
+      if (nmjPaused) {
+        stopNmjArena();
+      } else if (nmjFrame === null) {
+        nmjFrame = requestAnimationFrame(animateNmjArena);
+      }
+    }
+
+    new ResizeObserver(() => {
+      if (nmjCloud.classList.contains('is-bouncing')) measureNmjArena();
+    }).observe(nmjCloud);
+    nmjDifferential.addEventListener('close', stopNmjArena);
+    reducedMotion.addEventListener('change', () => syncNmjArena());
+
+    function renderNmjStage(stage) {
+      nmjStage = stage;
+      const linedUp = stage === 2;
+      nmjCloud.classList.toggle('is-highlighting', stage === 1);
+      nmjCloud.hidden = linedUp;
+      nmjLineup.hidden = !linedUp;
+      nmjMotion.hidden = linedUp;
+      nmjNext.hidden = linedUp;
+      nmjReturn.hidden = !linedUp;
+      nmjStatus.textContent = [
+        '50 differentials for weakness that can suggest an NMJ disorder, including mimics.',
+        'Five key NMJ differentials are highlighted.',
+        'Five key NMJ differentials'
+      ][stage];
+    }
+
+    function openNmjDifferential() {
+      renderNmjStage(0);
+      nmjPaused = false;
+      nmjMotion.textContent = 'Pause motion';
+      nmjDifferential.showModal();
+      nmjCloud.scrollTop = 0;
+      nmjDifferential.scrollTop = 0;
+      syncNmjArena(true);
+    }
+
+    nmjNext.addEventListener('click', () => {
+      renderNmjStage(nmjStage + 1);
+      if (nmjStage === 2) {
+        syncNmjArena();
+        nmjReturn.querySelector('button').focus({ preventScroll: true });
+        nmjDifferential.scrollTop = 0;
+      }
+    });
+
+    nmjMotion.addEventListener('click', () => {
+      nmjPaused = !nmjPaused;
+      nmjMotion.textContent = nmjPaused ? 'Resume motion' : 'Pause motion';
+      syncNmjArena();
+    });
+
+    function prepareEvaluation() {
+      const evaluation = answerBody.querySelector('.evaluation');
+      const stage = evaluation.querySelector('.motor-stage');
+      const labels = [...evaluation.querySelectorAll('.motor-label')];
+      const highlights = [...evaluation.querySelectorAll('.motor-focus')];
+      const panels = [...evaluation.querySelectorAll('[data-motor-finding]')];
+      const findings = evaluation.querySelector('.evaluation-findings');
+      const comparison = evaluation.querySelector('.evaluation-comparison');
+      const comparisonButtons = [...comparison.querySelectorAll('[data-compare]')];
+      const forward = evaluation.querySelector('[data-motor-forward]');
+      const next = evaluation.querySelector('[data-motor-next]');
+      evaluation.querySelector('[data-open-nmj-differential]').addEventListener('click', openNmjDifferential);
+      let revealed = 0;
+      let selectedSite = -1;
+
+      function highlightSite(index) {
+        for (const [position, label] of labels.entries()) {
+          const current = position === index;
+          highlights[position].hidden = !current;
+          label.classList.toggle('is-current', current);
+        }
+      }
+
+      function showComparison(sectionId) {
+        for (const button of comparisonButtons) {
+          const selected = button.dataset.compare === sectionId;
+          button.setAttribute('aria-pressed', String(selected));
+          evaluation.querySelector('#' + button.dataset.compare).hidden = !selected;
+        }
+      }
+
+      forward.addEventListener('click', () => {
+        const index = revealed++;
+        const label = labels[index];
+        label.hidden = false;
+        highlightSite(index);
+        label.focus({ preventScroll: true });
+        forward.hidden = revealed === labels.length;
+      });
+
+      for (const [index, label] of labels.entries()) {
+        label.addEventListener('click', () => {
+          selectedSite = index;
+          highlightSite(index);
+          for (const [position, panel] of panels.entries()) {
+            const selected = position === index;
+            panel.hidden = !selected;
+            labels[position].setAttribute('aria-pressed', String(selected));
+          }
+          evaluation.classList.add('has-findings');
+          findings.hidden = false;
+          panels[index].querySelector('h3').focus();
+        });
+      }
+
+      for (const button of comparisonButtons) {
+        button.addEventListener('click', () => showComparison(button.dataset.compare));
+      }
+
+      next.addEventListener('click', () => {
+        showComparison('clinical-comparison');
+        findings.hidden = true;
+        stage.inert = true;
+        evaluation.classList.add('is-comparing');
+        comparison.hidden = false;
+        comparison.querySelector('h3').focus();
+      });
+
+      comparison.querySelector('[data-back-to-findings]').addEventListener('click', () => {
+        comparison.hidden = true;
+        evaluation.classList.remove('is-comparing');
+        stage.inert = false;
+        findings.hidden = false;
+        panels[selectedSite].querySelector('h3').focus();
+      });
+    }
+
     function openAnswer(number) {
       const { text, answer } = questions[number - 1];
       answerTitle.textContent = text;
       answerCount.textContent = questionLabel(number);
       answerBody.replaceChildren(document.querySelector(answer).content.cloneNode(true));
+      if (answer === '#answer-evaluation') prepareEvaluation();
       answerScreen.showModal();
       answerScreen.scrollTop = 0;
     }
@@ -1460,6 +2468,10 @@
         || screens.get('home');
       const route = number ? requested : screen.id;
       if (route === activeRoute) return;
+      if (cnsExam.open) cnsExam.close();
+      if (walletView.open) walletView.close();
+      if (phoneGallery.open) phoneGallery.close();
+      if (nmjDifferential.open) nmjDifferential.close();
       if (answerScreen.open) answerScreen.close();
 
       for (const section of screens.values()) section.hidden = section !== screen;
