@@ -371,8 +371,13 @@
       gap: 1rem;
     }
 
-    .assessment-question {
+    .assessment-prompt {
       align-self: center;
+      display: grid;
+      gap: .5rem;
+    }
+
+    .assessment-question {
       font-size: clamp(1.2rem, 2.6vw, 2.05rem);
       font-weight: 700;
       line-height: 1.38;
@@ -1581,7 +1586,7 @@
         <h2 class="answer-title" id="case-clinical-title">Clinical features</h2>
         <section class="panel" aria-label="Examination findings">
           <dl class="exam-findings">
-            <div><dt>GCS</dt><dd>7/15</dd></div>
+            <div><dt>GCS</dt><dd>8/15</dd></div>
             <div><dt>Behaviour</dt><dd>Irritable</dd></div>
             <div><dt>Skin</dt><dd>Dry</dd></div>
             <div><dt>Temperature</dt><dd>100 °F</dd></div>
@@ -1848,7 +1853,7 @@
                 </details>
                 <details class="assessment-option">
                   <summary><span class="assessment-letter" aria-hidden="true">D</span> Disability</summary>
-                  <p class="assessment-finding">GCS 7/15. Pupils constricted bilaterally and sluggishly reactive to light. Sensation intact. Deep tendon reflexes absent. Plantar responses mute.</p>
+                  <p class="assessment-finding">GCS 8/15. Pupils constricted bilaterally and sluggishly reactive to light. Sensation intact. Deep tendon reflexes absent. Plantar responses mute.</p>
                 </details>
                 <details class="assessment-option">
                   <summary><span class="assessment-letter" aria-hidden="true">E</span> Exposure</summary>
@@ -1980,7 +1985,10 @@
         <div id="assessment-findings"></div>
       </aside>
       <div class="panel assessment-current">
-        <p class="assessment-question" id="assessment-question" tabindex="-1"></p>
+        <div class="assessment-prompt">
+          <p class="question-count" id="assessment-count"></p>
+          <p class="assessment-question" id="assessment-question" aria-describedby="assessment-count" tabindex="-1"></p>
+        </div>
         <nav class="assessment-navigation" aria-label="Question navigation">
           <a class="action secondary" id="assessment-previous" href="#question-2" data-route>Previous</a>
           <a class="action" id="assessment-next" href="#assessment-2" data-route>Next</a>
@@ -2020,12 +2028,8 @@
       "Suppose a reliable witness confirms a recent, potentially serious oral ingestion of an agent that binds charcoal, and Moorthy can protect his airway. How would charcoal help, and what usual adult single dose does ISCCM list?",
       "Suppose the history now suggests a modified-release ingestion several hours ago. Is it too late for charcoal?",
       "Moorthy is alert but cannot clear his secretions. What would make you withhold charcoal in him or on further review?",
-      "After Moorthy’s first dose in a hypothetical confirmed ingestion, someone suggests continuing charcoal. What problem does each dosing approach address?",
       "Moorthy’s oral exposure is still uncertain. When, if ever, would you consider a gastric wash or whole bowel irrigation?",
-      "Moorthy is intubated for respiratory failure. Does that change your decision about charcoal? What else do you need?",
       "Moorthy has arrived after being found in a bathroom. Nobody saw him swallow anything. The team asks for a gastric wash. What do you decide?",
-      "Moorthy is alert but is drooling and has vomited. Would you give charcoal now? What new information could change your answer?",
-      "A colleague suggests intubating Moorthy just to give charcoal or do lavage. Later he becomes unable to clear his secretions. How does your decision change?",
       "A relative asks whether Moorthy should drink salt water or oil, be made to vomit, or be given a laxative to clear the poison. What do you advise?",
       "Suppose a packet later suggests that Moorthy swallowed a modified-release product. A colleague wants to repeat charcoal automatically. What would justify more doses?",
       "Suppose a witness thinks Moorthy swallowed slow-release tablets. He is still vomiting and his breathing is unstable. Would you start whole bowel irrigation?",
@@ -2041,6 +2045,7 @@
       "Two days later his secretions are controlled, but he cannot lift his head and his cough is weaker. What complication do you suspect and how will you respond?",
       "Moorthy’s secretions have settled. What would you monitor before stepping down his care, and what would you check before discharge?"
     ];
+    const assessmentCount = document.querySelector('#assessment-count');
     const assessmentQuestion = document.querySelector('#assessment-question');
     const assessmentPrevious = document.querySelector('#assessment-previous');
     const assessmentNext = document.querySelector('#assessment-next');
@@ -2390,7 +2395,7 @@
       ['Miosis', 'Bilateral pupil constriction'],
       ['Oral secretions', 'Copious oral secretions'],
       ['Fasciculations', 'Generalized fasciculations'],
-      ['Depressed consciousness', 'Altered sensorium (GCS 7/15)'],
+      ['Depressed consciousness', 'Altered sensorium (GCS 8/15)'],
       ['Dry skin', 'Dry skin'],
       ['Tachycardia', 'Heart rate 100–110 bpm'],
       ['Irritability', 'Irritable'],
@@ -2674,8 +2679,8 @@
       showCharacter(next, activeCharacter < 0);
     });
 
-    function questionLabel(number) {
-      return `Question ${number} of ${questions.length}`;
+    function questionLabel(number, total = questions.length) {
+      return `Question ${number} of ${total}`;
     }
 
     function createDifferentialArena(dialog, cloud, speedMultiplier) {
@@ -3657,6 +3662,7 @@
     }
 
     function renderAssessment(number) {
+      assessmentCount.textContent = questionLabel(number, assessmentQuestions.length);
       assessmentQuestion.textContent = assessmentQuestions[number - 1];
       assessmentPrevious.href = number === 1 ? '#question-2' : `#assessment-${number - 1}`;
       assessmentNext.hidden = number === assessmentQuestions.length;
