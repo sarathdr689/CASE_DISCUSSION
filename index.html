@@ -616,7 +616,9 @@
 
     .moorthy-actions {
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
+      gap: .55rem;
       margin-top: .55rem;
     }
 
@@ -980,7 +982,42 @@
     .afp-column h3 { color: var(--afp-color); margin: 0 0 .65rem; font-size: 1rem; }
     .afp-column ul { display: grid; gap: .55rem; margin: 0; padding-inline-start: 1.1rem; }
     .afp-column p { color: var(--muted); }
+    .afp-columns.is-dropping [data-afp-diagnosis] { visibility: hidden; }
+
+    .afp-effects {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .afp-flying-label, .afp-falling-label {
+      position: absolute;
+      color: var(--afp-color);
+      background: var(--afp-bg);
+    }
+
+    .afp-flying-label {
+      display: grid;
+      place-items: center;
+      padding: .12rem .27rem;
+      border: 1px solid var(--afp-color);
+      border-radius: .65rem;
+      font-size: clamp(.64rem, .85vw, .82rem);
+      font-weight: 650;
+      line-height: 1.12;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .afp-falling-label {
+      border-radius: .18rem;
+      box-shadow: 0 0 0 1px var(--afp-color), 0 .2rem .5rem #0008;
+    }
+
     [data-afp-next], [data-afp-return] { margin-inline-start: auto; }
+    [data-afp-next][aria-disabled="true"] { cursor: default; opacity: .65; }
 
     @media (prefers-reduced-motion: reduce) {
       [data-afp-motion] { display: none; }
@@ -1613,17 +1650,11 @@
           <img src="assets/case-01-moorthy.png" width="1448" height="1086" loading="lazy" alt="Two men carry Moorthy out of a bathroom with his arms across their shoulders. He is drooling and his trousers are wet.">
           <section class="panel" aria-labelledby="moorthy-history">
             <h3 id="moorthy-history">Case history</h3>
-            <p data-moorthy-history>A middle-aged man was found in a bathroom and brought in supported by two people because he was too weak to stand. The substance, route and time of exposure are unknown.</p>
+            <p data-moorthy-history>A middle-aged man was found in a bathroom and brought in supported by two people because he was too weak to stand. He was drooling heavily, his eyes were watering, and he had urinated in his trousers. The substance, route and time of exposure are unknown.</p>
             <dl class="exam-findings" data-moorthy-findings>
               <div><dt>GCS</dt><dd>15/15, alert and oriented</dd></div>
               <div><dt>Pupils</dt><dd>Constricted bilaterally</dd></div>
               <div><dt>Motor</dt><dd>Marked muscle weakness</dd></div>
-              <div><dt>S</dt><dd>Copious salivation</dd></div>
-              <div><dt>L</dt><dd>Excessive tearing</dd></div>
-              <div><dt>U</dt><dd>Involuntary urination</dd></div>
-              <div><dt>D</dt><dd>Loose stools with loss of bowel control</dd></div>
-              <div><dt>G</dt><dd>Abdominal cramps</dd></div>
-              <div><dt>E</dt><dd>Vomiting</dd></div>
             </dl>
           </section>
         </div>
@@ -1675,6 +1706,7 @@
           </form>
         </footer>
       </div>
+      <div class="afp-effects" data-afp-effects aria-hidden="true"></div>
     </dialog>
 
     <template id="answer-evaluation">
@@ -1788,7 +1820,8 @@
       </div>
       <nav class="moorthy-actions" aria-label="Additional case presentation">
         <button class="action secondary" type="button" data-open-moorthy aria-haspopup="dialog" aria-controls="moorthy-view" aria-label="M — Moorthy’s presentation" title="Moorthy’s presentation">M</button>
-        <a class="action" href="#toxidromes" data-route>Next <span aria-hidden="true">&rarr;</span></a>
+        <a class="action secondary" href="#toxidromes" data-route>Toxidromes</a>
+        <a class="action" href="#assessment-1" data-route>Next <span aria-hidden="true">&rarr;</span></a>
       </nav>
     </template>
 
@@ -1949,7 +1982,7 @@
       <div class="panel assessment-current">
         <p class="assessment-question" id="assessment-question" tabindex="-1"></p>
         <nav class="assessment-navigation" aria-label="Question navigation">
-          <a class="action secondary" id="assessment-previous" href="#toxidrome-lineup" data-route>Previous</a>
+          <a class="action secondary" id="assessment-previous" href="#question-2" data-route>Previous</a>
           <a class="action" id="assessment-next" href="#assessment-2" data-route>Next</a>
         </nav>
       </div>
@@ -3276,19 +3309,51 @@
     const afpNext = afpDifferential.querySelector('[data-afp-next]');
     const afpMotion = afpDifferential.querySelector('[data-afp-motion]');
     const afpReturn = afpDifferential.querySelector('[data-afp-return]');
+    const afpEffects = afpDifferential.querySelector('[data-afp-effects]');
     let afpStage = 0;
     let afpPaused = false;
+    let afpTransition = null;
 
     function afpListItem(text, site) {
       const item = document.createElement('li');
       item.textContent = text;
-      if (site) item.dataset.afpSite = site;
+      item.dataset.afpSite = site;
       return item;
     }
 
     afpLegend.append(...afpSites.map(site => afpListItem(site.label, site.id)));
-    const afpTerms = afpSites.flatMap(site =>
-      [...site.diagnoses, ...site.poisons].map(term => afpListItem(term, site.id)));
+    const afpRows = new Map();
+    const afpDiagnoses = [];
+    const afpPoisons = [];
+    const afpEmptyNotes = [];
+    for (const site of afpSites) {
+      const column = document.createElement('section');
+      column.className = 'afp-column';
+      column.dataset.afpSite = site.id;
+      const title = document.createElement('h3');
+      title.textContent = site.label;
+      const list = document.createElement('ul');
+      for (const [terms, rows] of [[site.diagnoses, afpDiagnoses], [site.poisons, afpPoisons]]) {
+        for (const term of terms) {
+          const row = afpListItem(term, site.id);
+          rows.push(row);
+          list.append(row);
+          afpRows.set(afpListItem(term, site.id), row);
+        }
+      }
+      column.append(title, list);
+      if (!site.poisons.length) {
+        const note = document.createElement('p');
+        note.textContent = 'No typical direct anterior horn cell poison in this differential.';
+        note.hidden = true;
+        column.append(note);
+        afpEmptyNotes.push(note);
+      }
+      afpColumns.append(column);
+    }
+    for (const row of afpDiagnoses) row.dataset.afpDiagnosis = '';
+
+    const afpTerms = [...afpRows.keys()];
     for (let i = afpTerms.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [afpTerms[i], afpTerms[j]] = [afpTerms[j], afpTerms[i]];
@@ -3296,49 +3361,140 @@
     afpCloud.append(...afpTerms);
     const afpArena = createDifferentialArena(afpDifferential, afpCloud, 5);
 
-    function renderAfpColumns(poisonOnly) {
-      afpColumns.replaceChildren(...afpSites.map(site => {
-        const column = document.createElement('section');
-        column.className = 'afp-column';
-        column.dataset.afpSite = site.id;
-        const title = document.createElement('h3');
-        title.textContent = site.label;
-        column.append(title);
-        const terms = poisonOnly ? site.poisons : [...site.diagnoses, ...site.poisons];
-        if (terms.length) {
-          const list = document.createElement('ul');
-          list.append(...terms.map(term => afpListItem(term)));
-          column.append(list);
-        } else {
-          const note = document.createElement('p');
-          note.textContent = 'No typical direct anterior horn cell poison in this differential.';
-          column.append(note);
-        }
-        return column;
-      }));
-      afpResults.scrollTop = afpResults.scrollLeft = 0;
-    }
-
     function renderAfpStage(stage) {
       afpStage = stage;
       const grouped = stage >= 2;
+      const poisonOnly = stage === 3;
       afpCloud.hidden = grouped;
       afpCloud.classList.toggle('is-grouped', stage === 1);
       afpLegend.hidden = stage !== 1;
       afpResults.hidden = !grouped;
       afpMotion.hidden = grouped;
-      afpNext.hidden = stage === 3;
-      afpReturn.hidden = stage !== 3;
+      afpNext.hidden = poisonOnly;
+      afpReturn.hidden = !poisonOnly;
       afpStatus.textContent = [
         `${afpTerms.length} entries across four sites, including acute causes, decompensations and selected mimics.`,
         'Each colour marks a different site.',
         'Differentials grouped by site.',
         'Toxins, chemicals and medication-related causes. Delayed effects can appear days to weeks later or after repeated exposure.'
       ][stage];
-      if (grouped) renderAfpColumns(stage === 3);
+      if (grouped) {
+        for (const row of afpDiagnoses) row.hidden = poisonOnly;
+        for (const note of afpEmptyNotes) note.hidden = !poisonOnly;
+      }
+      if (stage === 2) afpResults.scrollTop = afpResults.scrollLeft = 0;
+      afpArena.sync(afpPaused);
+    }
+
+    function afpVisibleWithin(rect, bounds) {
+      return rect.right > bounds.left && rect.left < bounds.right &&
+        rect.bottom > bounds.top && rect.top < bounds.bottom;
+    }
+
+    function clipAfpEffects(bounds, top = bounds.top, bottom = bounds.bottom) {
+      afpEffects.style.clipPath = `inset(${top}px ${innerWidth - bounds.right}px ${innerHeight - bottom}px ${bounds.left}px)`;
+    }
+
+    function makeAfpEffect(item, rect, className) {
+      const label = document.createElement('span');
+      label.className = className;
+      label.dataset.afpSite = item.dataset.afpSite;
+      label.textContent = item.textContent;
+      Object.assign(label.style, {
+        left: `${rect.left}px`, top: `${rect.top}px`,
+        width: `${rect.width}px`, height: `${rect.height}px`
+      });
+      afpEffects.append(label);
+      return label;
+    }
+
+    function playAfpEffect(transition, element, keyframes, timing) {
+      const animation = element.animate(keyframes, { fill: 'both', ...timing });
+      transition.push(animation);
+      return animation.finished.catch(() => {});
+    }
+
+    async function flyAfpLabels(transition) {
+      const cloudBounds = afpCloud.getBoundingClientRect();
+      const starts = afpTerms.map(item => item.getBoundingClientRect());
+      renderAfpStage(2);
+      const bounds = afpResults.getBoundingClientRect();
+      const destinations = afpTerms.map(item => afpRows.get(item).getBoundingClientRect());
+      clipAfpEffects(bounds, Math.min(cloudBounds.top, bounds.top), Math.max(cloudBounds.bottom, bounds.bottom));
+      const flights = afpTerms.map((item, index) => {
+        const start = starts[index];
+        const end = destinations[index];
+        const visible = afpVisibleWithin(end, bounds);
+        const x = Math.min(end.left, bounds.right) - start.left;
+        const targetY = Math.max(bounds.top, Math.min(end.top, bounds.bottom + 48));
+        const y = targetY - start.top + (end.height - start.height) / 2;
+        const lift = Math.min(64, 24 + Math.abs(x) * .08);
+        const timing = {
+          duration: visible ? 820 : 660,
+          delay: (index % 9) * 16,
+          easing: 'cubic-bezier(.23,.58,.34,1)'
+        };
+        const label = makeAfpEffect(item, start, 'afp-flying-label');
+        if (visible) {
+          playAfpEffect(transition, afpRows.get(item),
+            [{ opacity: 0 }, { opacity: 0, offset: .86 }, { opacity: 1 }], timing);
+        }
+        return playAfpEffect(transition, label, [
+          { transform: 'translate(0, 0)', opacity: 1 },
+          { transform: `translate(${x * .52}px, ${y * .52 - lift}px)`, offset: .56 },
+          { opacity: visible ? 1 : .5, offset: .8 },
+          { transform: `translate(${x}px, ${y}px)`, opacity: 0 }
+        ], timing);
+      });
+      await Promise.all(flights);
+    }
+
+    async function dropAfpDiagnoses(transition) {
+      const bounds = afpResults.getBoundingClientRect();
+      const falling = afpDiagnoses.map(row => ({ row, rect: row.getBoundingClientRect() }))
+        .filter(({ rect }) => afpVisibleWithin(rect, bounds))
+        .sort((first, second) => second.rect.top - first.rect.top);
+      const starts = afpPoisons.map(row => row.getBoundingClientRect().top);
+      clipAfpEffects(bounds);
+      afpColumns.classList.add('is-dropping');
+      await Promise.all(falling.map(({ row, rect }, index) => {
+        const label = makeAfpEffect(row, rect, 'afp-falling-label');
+        const direction = index % 2 === 0 ? 1 : -1;
+        const distance = bounds.bottom - rect.top + rect.height + 50;
+        return playAfpEffect(transition, label, [
+          { transform: 'translate(0, 0) rotate(0)' },
+          { transform: `translate(${direction * 22}px, ${distance}px) rotate(${direction * 18}deg)` }
+        ], { duration: 660, delay: index / falling.length * 200, easing: 'cubic-bezier(.6,.02,1,.62)' });
+      }));
+      if (transition !== afpTransition || !afpDifferential.open) return;
+      const moveFocus = document.activeElement === afpNext;
+      renderAfpStage(3);
+      if (moveFocus) afpReturn.querySelector('button').focus({ preventScroll: true });
+      if (reducedMotion.matches) return;
+
+      const finalBounds = afpResults.getBoundingClientRect();
+      const remaining = afpPoisons.map((row, index) => ({
+        row, start: starts[index], end: row.getBoundingClientRect()
+      })).filter(({ end }) => afpVisibleWithin(end, finalBounds));
+      await Promise.all(remaining.map(({ row, start, end }) => {
+        const offset = Math.min(start, bounds.bottom) - end.top;
+        return playAfpEffect(transition, row, [
+          { transform: `translateY(${offset}px)`, opacity: start < bounds.bottom ? 1 : 0 },
+          { transform: 'translateY(0)', opacity: 1 }
+        ], { duration: 360, easing: 'cubic-bezier(.2,.7,.3,1)' });
+      }));
+    }
+
+    function clearAfpTransition() {
+      for (const animation of afpTransition ?? []) animation.cancel();
+      afpTransition = null;
+      afpEffects.replaceChildren();
+      afpColumns.classList.remove('is-dropping');
+      afpNext.removeAttribute('aria-disabled');
     }
 
     function openAfpDifferential() {
+      clearAfpTransition();
       afpPaused = false;
       afpMotion.textContent = 'Pause motion';
       renderAfpStage(0);
@@ -3348,10 +3504,34 @@
       afpArena.sync(afpPaused, true);
     }
 
-    afpNext.addEventListener('click', () => {
-      renderAfpStage(afpStage + 1);
-      afpArena.sync(afpPaused);
-      if (afpStage === 3) afpReturn.querySelector('button').focus();
+    afpNext.addEventListener('click', async () => {
+      if (afpTransition || afpStage === 3) return;
+      if (afpStage === 0 || afpPaused || reducedMotion.matches) {
+        renderAfpStage(afpStage + 1);
+        if (afpStage === 3) afpReturn.querySelector('button').focus({ preventScroll: true });
+        return;
+      }
+      const transition = [];
+      afpTransition = transition;
+      afpNext.setAttribute('aria-disabled', 'true');
+      try {
+        if (afpStage === 1) {
+          await flyAfpLabels(transition);
+        } else {
+          await dropAfpDiagnoses(transition);
+        }
+      } finally {
+        if (afpTransition === transition) clearAfpTransition();
+      }
+    });
+
+    afpDifferential.addEventListener('close', () => {
+      if (!afpDifferential.open) clearAfpTransition();
+    });
+    reducedMotion.addEventListener('change', () => {
+      if (reducedMotion.matches) {
+        for (const animation of afpTransition ?? []) animation.finish();
+      }
     });
 
     afpMotion.addEventListener('click', () => {
@@ -3470,7 +3650,7 @@
       questionMoorthy.hidden = number !== 2;
 
       const previousRoutes = { 2: '#case-01', 3: '#toxidromes', 6: '#question-4' };
-      const followingRoutes = { 2: '#toxidromes', 4: '#question-6', [toxidromeQuestion]: '#toxidromes' };
+      const followingRoutes = { 2: '#assessment-1', 4: '#question-6', [toxidromeQuestion]: '#toxidromes' };
       previousQuestion.href = previousRoutes[number] ?? `#question-${number - 1}`;
       nextQuestion.hidden = number === questions.length;
       nextQuestion.href = followingRoutes[number] ?? `#question-${number + 1}`;
@@ -3478,7 +3658,7 @@
 
     function renderAssessment(number) {
       assessmentQuestion.textContent = assessmentQuestions[number - 1];
-      assessmentPrevious.href = number === 1 ? '#toxidrome-lineup' : `#assessment-${number - 1}`;
+      assessmentPrevious.href = number === 1 ? '#question-2' : `#assessment-${number - 1}`;
       assessmentNext.hidden = number === assessmentQuestions.length;
       if (!assessmentNext.hidden) assessmentNext.href = `#assessment-${number + 1}`;
     }
