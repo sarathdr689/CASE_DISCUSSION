@@ -15,6 +15,8 @@
       --muted: #b4c5de;
       --line: #30445f;
       --panel: #111d35;
+      --display-bar-height: 3rem;
+      --case-viewport-height: calc(100svh - var(--display-bar-height));
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -27,10 +29,21 @@
     }
 
     main {
-      width: min(100%, 76rem);
+      --main-padding: clamp(1rem, 5vw, 4.5rem);
+      width: min(100%, var(--presentation-width, 76rem));
       margin-inline: auto;
-      padding: clamp(1rem, 5vw, 4.5rem);
+      padding: var(--presentation-padding, var(--main-padding));
     }
+
+    .display-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: var(--display-bar-height);
+      padding-inline: clamp(.75rem, 2.5vw, 2.5rem);
+    }
+
+    .display-bar .monitor-control { min-height: 2.25rem; }
 
     h1, h2, p, dl, dd { margin: 0; }
     h1, h2 { line-height: 1.08; }
@@ -44,7 +57,7 @@
       display: grid;
       align-content: center;
       justify-items: start;
-      min-height: min(44rem, calc(100svh - clamp(2rem, 10vw, 9rem)));
+      min-height: min(44rem, calc(var(--case-viewport-height) - 2 * var(--main-padding)));
       overflow: hidden;
       padding: clamp(1.25rem, 6vw, 5rem);
       border: 1px solid var(--line);
@@ -351,7 +364,7 @@
       display: grid;
       grid-template: auto 1fr / minmax(13rem, 1fr) minmax(0, 2fr);
       gap: clamp(.85rem, 2vw, 1.4rem);
-      min-height: calc(100svh - 2 * clamp(1rem, 5vw, 4.5rem));
+      min-height: calc(var(--case-viewport-height) - 2 * var(--presentation-padding, var(--main-padding)));
     }
 
     .assessment-history { grid-column: 1 / -1; }
@@ -393,7 +406,7 @@
     .tox-intro {
       display: grid;
       place-items: center;
-      min-height: calc(100svh - 2 * clamp(1rem, 5vw, 4.5rem));
+      min-height: calc(var(--case-viewport-height) - 2 * var(--presentation-padding, var(--main-padding)));
     }
 
     .tox-intro .action { font-size: clamp(1.6rem, 6vw, 4rem); padding: .5em .9em; }
@@ -486,8 +499,9 @@
     }
 
     main:has(#case-01:not([hidden])) {
-      width: min(100%, 82rem);
-      padding-block: clamp(.75rem, 3svh, 1.75rem);
+      --case-padding-block: clamp(.75rem, 3svh, 1.75rem);
+      width: min(100%, var(--presentation-width, 82rem));
+      padding-block: var(--presentation-padding, var(--case-padding-block));
     }
 
     .case-opening {
@@ -495,7 +509,7 @@
       grid-template-rows: auto 1fr auto;
       align-items: start;
       gap: clamp(1rem, 4svh, 2.5rem);
-      min-height: calc(100svh - 2 * clamp(.75rem, 3svh, 1.75rem));
+      min-height: calc(var(--case-viewport-height) - 2 * var(--presentation-padding, var(--case-padding-block)));
     }
 
     .case-opening-header, .case-tools, .case-opening-actions {
@@ -1067,7 +1081,7 @@
     main:has(.lineup:not([hidden])) { width: 100%; padding: 0; }
     .lineup {
       --character-width: clamp(8rem, 15vw, 12.5rem);
-      min-height: 100svh;
+      min-height: var(--case-viewport-height);
       padding: clamp(.6rem, 2.5svh, 1.75rem) clamp(.65rem, 3vw, 2.5rem);
       background: radial-gradient(ellipse at 30% 15%, #203752, #080e1d 75%);
     }
@@ -1476,9 +1490,33 @@
       .examples h2 { margin-bottom: .45rem; }
       .examples li { padding-block: .35rem; }
     }
+
+    .is-presentation {
+      --presentation-width: 100%;
+      --presentation-padding: clamp(.75rem, 2vw, 2rem);
+    }
+
+    .is-presentation .cover {
+      min-height: calc(var(--case-viewport-height) - 2 * var(--presentation-padding));
+    }
+
+    .is-presentation .screen { max-width: none; }
+    .is-presentation .assessment-question {
+      font-size: clamp(1.45rem, 3.15vw, 2.9rem);
+      line-height: 1.28;
+    }
+
+    .is-presentation .question-count { font-size: clamp(1rem, 1.45vw, 1.25rem); }
+    .is-presentation .question-panel .question-link { font-size: clamp(1.65rem, 3.85vw, 3.25rem); }
+    .is-presentation .case-history { width: min(100%, 72rem); }
+    .is-presentation .case-history p { font-size: clamp(1.2rem, 2.65vw, 2rem); }
+    .is-presentation :is(.assessment-history, .assessment-clinical) { font-size: clamp(1rem, 1.55vw, 1.25rem); }
   </style>
 </head>
 <body>
+  <div class="display-bar">
+    <button class="monitor-control" id="presentation-toggle" type="button">Full screen</button>
+  </div>
   <main>
     <section class="cover" id="home" aria-labelledby="home-title">
       <h1 class="title" id="home-title" tabindex="-1">CASE <span>DISCUSSION</span></h1>
@@ -1998,6 +2036,47 @@
   </main>
 
   <script>
+    const casePage = document.documentElement;
+    const presentationToggle = document.querySelector('#presentation-toggle');
+    const fullscreenAvailable = document.fullscreenEnabled && typeof casePage.requestFullscreen === 'function';
+    let presentationFullscreen = false;
+    let changingPresentation = false;
+
+    function setPresentation(active) {
+      casePage.classList.toggle('is-presentation', active);
+      if (active) {
+        presentationToggle.textContent = presentationFullscreen ? 'Exit full screen' : 'Exit presentation';
+      } else {
+        presentationToggle.textContent = fullscreenAvailable ? 'Full screen' : 'Presentation mode';
+      }
+    }
+
+    presentationToggle.addEventListener('click', async () => {
+      if (changingPresentation) return;
+      changingPresentation = true;
+      try {
+        if (presentationFullscreen) {
+          await document.exitFullscreen();
+        } else if (casePage.classList.contains('is-presentation')) {
+          setPresentation(false);
+        } else {
+          setPresentation(true);
+          if (fullscreenAvailable) await casePage.requestFullscreen();
+        }
+      } catch {
+        // Keep the larger layout if the browser blocks native full screen.
+      } finally {
+        changingPresentation = false;
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      const wasFullscreen = presentationFullscreen;
+      presentationFullscreen = document.fullscreenElement === casePage;
+      if (presentationFullscreen || wasFullscreen) setPresentation(presentationFullscreen);
+    });
+    setPresentation(false);
+
     const screens = new Map(
       Array.from(document.querySelectorAll('main > section'), screen => [screen.id, screen])
     );
